@@ -89,6 +89,8 @@ In 2019, curiosity about how computers communicate led him to study for CompTIA 
 - TalentAgent: AI job fit platform Luis built end-to-end and uses as the substrate for applying OWASP LLM Top 10 hardening patterns: untrusted-input delimiting, system-prompt isolation, output validation, server-side score clamps. Same patterns shipped in this portfolio's Fit Check API after llm-audit caught an LLM10 (Improper Output Handling) issue. Built with Next.js 15, Supabase, OpenAI, Stripe.
 - Bilingual Business Site (EN/ES): Self-directed Next.js 14 project practicing custom i18n, next-themes dark mode, and Framer Motion interactions end-to-end.
 - ShopEssentialsHub: Full-stack product curation platform with Amazon affiliate integration
+- Standshot (standshot.com, on the US App Store since November 2026): self-guided tours of film and TV locations in Charleston, Savannah, Wilmington, New Orleans and Beaufort. A free, indexable Next.js site with every location, plus an Expo / React Native iOS app with routes in order, stops sorted by distance, arrival notices and offline maps (MapLibre + PMTiles), backed by Supabase with row-level security. Sold as a one-time in-app purchase. Built and operated under IberiaTech Solutions LLC.
+- Five Blasts (fiveblasts.com, in development): an incident feed for boaters built on live AIS ship data. A Python listener streams Charleston Harbor traffic into Supabase, an event engine detects groundings, dragging anchors, ships stopped in the channel and close approaches using the harbor's own geometry, and an Expo / React Native iOS app shows each incident as a card with its track replayed. Built under IberiaTech Solutions LLC.
 
 ## Community Involvement
 - Active in the Charleston tech community

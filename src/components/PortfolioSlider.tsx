@@ -18,6 +18,8 @@ import web3 from "@/src/assets/pictures/langchain.png";
 import shopEssentialshub from "@/src/assets/pictures/shopessentials.png";
 import talentagent from "@/src/assets/pictures/TalentAgent.png";
 import tinta from "@/src/assets/pictures/tinta.png";
+import fiveBlasts from "@/src/assets/pictures/fiveblasts.jpg";
+import standshot from "@/src/assets/pictures/standshot.jpg";
 import aiPlayground from "@/src/assets/pictures/llm2.png";
 import grayswan from "@/src/assets/pictures/grayswan.png";
 
@@ -173,6 +175,42 @@ const PROJECTS: Project[] = [
       </>
     ),
     role: "Solo build: concept, design, full-stack development, deployment",
+  },
+  {
+    id: 23,
+    category: "other",
+    title: "Standshot: Film Location Tours, Web + iOS (2026)",
+    description:
+      "Self-guided tours of the places film and television were shot, from Charleston to Savannah, Wilmington, New Orleans, and Beaufort. Every location is free to read on the website; the iOS app, live on the App Store, carries the day.",
+    techStack: ["Next.js", "TypeScript", "Expo", "React Native", "MapLibre", "Supabase"],
+    image: standshot,
+    liveLink: "https://standshot.com",
+    featured: true,
+    problem:
+      "Anyone can find where Outer Banks or The Notebook was filmed. What nobody sells is the day: which stops are worth the drive, in what order, how long it takes, and whether the gate will let you through.",
+    approach:
+      "Two products on one database. A Next.js site lists every location, the scene shot there, and how to get in, free and indexable. An Expo / React Native app draws each route in an order that never doubles back, re-sorts stops by distance, tells you when you have arrived, and downloads the map and photos for offline use (MapLibre + PMTiles). Supabase with row-level security behind both, and one shared wording file so the site and the app never disagree.",
+    outcome:
+      "On the US App Store since November 2026, sold as a one-time in-app purchase that never renews. Visitors tick off places, take the same photo where the scene was shot, and share it from a public profile with likes, comments, and follows.",
+    role: "Solo build: product, location research, design, site, app, data",
+  },
+  {
+    id: 22,
+    category: "other",
+    title: "Five Blasts: Harbor Incident Feed (2026, in development)",
+    description:
+      "An incident feed for the water, built on the AIS signals ships broadcast. When a ship reports aground, an anchor starts to drag, or two vessels pass too close, it posts a short card. iOS app in development, Charleston Harbor first.",
+    techStack: ["Python", "Expo", "React Native", "Next.js", "TypeScript", "Supabase"],
+    image: fiveBlasts,
+    liveLink: "https://www.fiveblasts.com",
+    featured: true,
+    problem:
+      "Ship trackers are maps: they show where every ship is and alert you about a ship you already follow. Nobody answers what a boater actually wants to know, which is what just happened on the water nearby. A ship aground or an anchor dragging often never gets called in.",
+    approach:
+      "A Python listener streams live AIS for the harbor into Supabase. An event engine checks each report against fixed rules built from the harbor's own geometry (the federal shipping channel, anchorages, turning basins, named places), with guards against noise: a distress status only counts on two reports in a row, and a ship that trips two rules at once becomes one story. The Expo / React Native app shows a card per incident with the track replayed on a chart, plus a live map of every vessel.",
+    outcome:
+      "Marketing site live at fiveblasts.com, explaining every detection rule and mapping the coverage. Listener, event engine, and replay harness running against Charleston Harbor; the app runs on sample data while the API and push alerts are wired up.",
+    role: "Solo build: product, detection rules, design, site, app, data pipeline",
   },
   {
     id: 8,
