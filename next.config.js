@@ -3,9 +3,14 @@ const isDev = process.env.NODE_ENV === 'development';
 
 const nextConfig = {
   images: {
-    formats: ['image/webp', 'image/avif'],
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    // Every width x format x quality combo is a billed Vercel transformation.
+    formats: ['image/webp'],
+    deviceSizes: [640, 828, 1200, 1920],
+    imageSizes: [64, 128, 256],
+    // Lock quality so /_next/image?q=N can't be used to cache-bust and burn quota.
+    qualities: [75],
+    // /public files ship with max-age=0, so without this variants expire after 60s.
+    minimumCacheTTL: 2678400, // 31 days
   },
   compress: true,
   poweredByHeader: false,
