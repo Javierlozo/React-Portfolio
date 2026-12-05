@@ -29,13 +29,15 @@ export const metadata: Metadata = {
 };
 
 // Update this page when the facts change. The date below is the last edit.
-const LAST_UPDATED = "October 2026";
+const LAST_UPDATED = "December 2026";
 
 const WORKING_ON = [
-  "Passed GIAC GCIH (SEC504) in August 2026. The labs are published here: live PowerShell investigation, RITA beacon detection, Hayabusa log triage, and Nmap discovery.",
-  "PortSwigger BSCP prep. Web pentesting is a skill I keep sharp, not my identity.",
-  "Building llm-audit. Twelve OWASP LLM Top 10 rules shipped, more coming for the TS/JS ecosystem Semgrep's official AI pack does not cover.",
+  "Shipped ASI Index, a vulnerability index for the AI stack: 431 notices across 100 watched products, classified against the OWASP Agentic Top 10. Website live, iOS app in App Review.",
+  "Tuning llm-audit against real code. I ran v0.11 on 21 open-source TypeScript LLM apps: 193 matches, 135 confirmed. 40 of the 58 false positives came from one rule, streams outside a request handler.",
+  "Published the Gray Swan Arena write-up: how a live AI sales agent wrote a binding $1 offer, and what it means for teams shipping tool-using agents.",
+  "PortSwigger BSCP prep, exam in January 2027. Web pentesting is a skill I keep sharp, not my identity.",
   "Studying for AWS Security Specialty (SCS-C03, target Q1 2027). IAM least-privilege, CloudTrail detection, and Cognito hardening against enumeration.",
+  "Passed GIAC GCIH (SEC504) in August 2026. The labs are published here: live PowerShell investigation, RITA beacon detection, Hayabusa log triage, and Nmap discovery.",
 ];
 
 
@@ -108,7 +110,7 @@ export default function NowPage() {
           <h2 className={sectionHeading}>Open to</h2>
           <p className="mt-3 text-base leading-relaxed text-content-muted sm:text-[1.0625rem]">
             Senior Application Security, Senior Product Security, and AI Security roles.
-            Remote. I reply within 24 hours to hiring managers, founders and recruiters.
+            Founding or first security engineer roles too. Remote. I reply within 24 hours to hiring managers, founders and recruiters.
           </p>
         </section>
 

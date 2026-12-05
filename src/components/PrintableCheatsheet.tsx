@@ -152,24 +152,24 @@ export default function PrintableCheatsheet({
               <h2 className="font-display mb-2 border-b border-gray-900 pb-2 text-lg font-semibold tracking-tight text-content dark:border-gray-300">
                 {section.name} <span className="tabular text-sm font-normal text-content-subtle">{section.rows.length}</span>
               </h2>
-              <table className="cheat-table w-full text-sm border-collapse">
-                <thead>
+              <table className="cheat-table w-full table-fixed border-collapse text-sm max-sm:block">
+                <thead className="max-sm:hidden">
                   <tr className="text-left text-sm text-content-subtle">
-                    <th className="cheat-cmd px-2 py-2 font-medium">Command</th>
-                    <th className="cheat-purpose px-2 py-2 font-medium">Purpose</th>
-                    <th className="cheat-flags px-2 py-2 font-medium">Key flags</th>
+                    <th className="cheat-cmd w-[40%] px-2 py-2 font-medium">Command</th>
+                    <th className="cheat-purpose w-[28%] px-2 py-2 font-medium">Purpose</th>
+                    <th className="cheat-flags w-[32%] px-2 py-2 font-medium">Key flags</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="max-sm:block">
                   {section.rows.map((row, i) => (
                     <tr
                       key={`${section.name}-${i}`}
-                      className="border-b border-divider align-top"
+                      className="border-b border-divider align-top max-sm:block max-sm:py-2"
                     >
-                      <td className="cheat-cmd whitespace-pre-wrap px-2 py-2 font-mono text-xs text-content">
+                      <td className="cheat-cmd whitespace-pre-wrap break-words px-2 py-2 max-sm:block max-sm:px-0 max-sm:py-1 font-mono text-xs text-content">
                         {row.command}
                       </td>
-                      <td className="cheat-purpose px-2 py-2 text-content-muted">
+                      <td className="cheat-purpose px-2 py-2 max-sm:block max-sm:px-0 max-sm:py-1 text-content-muted">
                         {row.purpose}
                         {row.labTitle && (
                           <div className="mt-0.5 text-xs text-content-subtle">
@@ -177,7 +177,7 @@ export default function PrintableCheatsheet({
                           </div>
                         )}
                       </td>
-                      <td className="cheat-flags whitespace-pre-wrap px-2 py-2 font-mono text-[11px] text-content-subtle">
+                      <td className="cheat-flags whitespace-pre-wrap break-words px-2 py-2 max-sm:block max-sm:px-0 max-sm:py-1 font-mono text-[11px] text-content-subtle">
                         {row.flags || "-"}
                       </td>
                     </tr>

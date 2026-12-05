@@ -86,13 +86,32 @@ numerals (`.tabular`) for dates and counts.
 - **Code / terminal:** `bg-[#16171B]`, `rounded-lg`, 1px ring. No
   traffic-light dots.
 
-## 6. Motion
+## 6. Motion and craft
 
-One orchestrated moment: the llm-audit terminal demo types itself when it
-scrolls into view. Nothing else animates on its own: no section fade-ups, no
-parallax, no smooth-scroll library, no hover scale. Motion that answers an
-action (disclosure triangle, menu) is fine. `prefers-reduced-motion`
-collapses all of it.
+The site is also a front-end portfolio piece, so craft shows up in a few
+deliberate places, each tied to the drawing-sheet concept:
+
+- **Sheet A-1** (`LlmFlowDrawing.tsx`): an SVG schematic of an LLM request
+  path with 12 keynotes, one per llm-audit rule (names, OWASP IDs and text
+  from the rule YAML). Lines draw in once on load. Hovering, focusing or
+  tapping a keynote lights its path on a separate overlay layer (so base
+  lines never re-mount and replay) and shows the rule's description.
+- **Blueprint grid** (`.drafting-grid`) behind the hero, masked to fade out.
+- **Project previews** (`PortfolioSlider.tsx`): on mouse-driven desktops the
+  screenshot sits in the right margin and tracks the cursor vertically,
+  written straight to `transform` so moving never re-renders the list.
+  Touch screens keep the in-row thumbnail (`.thumb-touch-only`).
+- **Nav underline** slides between links (framer-motion `layoutId`).
+- **Disclosures** animate height via `::details-content` and
+  `interpolate-size`, where supported.
+- **Theme toggle** wipes the new theme in as a circle from the button (View
+  Transitions API), instant where unsupported.
+- **Title block marks**: north arrow and scale bar in the footer.
+- The llm-audit terminal demo types itself when it scrolls into view.
+
+No section fade-ups, no parallax, no smooth-scroll library, no hover scale.
+`prefers-reduced-motion` collapses every animation, and the theme wipe is
+skipped.
 
 ## 7. Anti-patterns (hard stops)
 

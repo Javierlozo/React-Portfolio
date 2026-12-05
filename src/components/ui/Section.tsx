@@ -71,11 +71,11 @@ export default function Section({
       className={`scroll-mt-20 ${className}`.trim()}
     >
       <div className={FRAME}>
-        <div className="grid gap-x-12 gap-y-5 border-t border-divider pt-8 pb-16 sm:pb-20 md:grid-cols-[10.5rem_minmax(0,1fr)]">
+        <div className="grid gap-x-12 gap-y-5 border-t border-divider pt-8 pb-16 sm:pb-20 md:grid-cols-[12rem_minmax(0,1fr)]">
           <header className="md:sticky md:top-24 md:self-start">
             <h2
               id={headingId}
-              className="font-display text-[1.0625rem] font-semibold leading-snug text-content"
+              className="font-display text-xl font-semibold leading-tight tracking-tight text-content sm:text-[1.375rem]"
             >
               {title}
             </h2>

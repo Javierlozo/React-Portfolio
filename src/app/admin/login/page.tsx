@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { buttonPrimary } from "@/src/components/ui/button";
 
 const inputField =
-  "w-full px-3 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-400 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:placeholder-gray-500";
+  "h-10 w-full rounded-md border border-divider bg-surface-elevated px-3 text-[0.9375rem] text-content placeholder:text-content-subtle focus:border-gray-900 focus:outline-none dark:focus:border-gray-100";
 
-const fieldLabel = "block text-sm mb-1 text-gray-600 dark:text-gray-300";
+const fieldLabel = "mb-1.5 block text-sm text-content-subtle";
 
 export default function AdminLogin() {
   const [email, setEmail] = useState("");
@@ -42,11 +43,11 @@ export default function AdminLogin() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-gray-50 dark:bg-gray-950">
+    <div className="flex min-h-screen items-center justify-center bg-surface px-5">
       <div className="w-full max-w-sm">
-        <div className="rounded-2xl p-8 shadow-xl border bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-800">
-          <h1 className="text-2xl font-bold mb-1 text-content">Admin</h1>
-          <p className="text-sm mb-6 text-content-subtle">Sign in to view analytics</p>
+        <div className="border-t border-gray-900 pt-6 dark:border-gray-100">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-content">Admin</h1>
+          <p className="mb-6 mt-1 text-sm text-content-subtle">Sign in to view analytics.</p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
@@ -59,8 +60,8 @@ export default function AdminLogin() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                autoComplete="username"
                 className={inputField}
-                placeholder="admin@example.com"
               />
             </div>
 
@@ -74,16 +75,21 @@ export default function AdminLogin() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                autoComplete="current-password"
                 className={inputField}
               />
             </div>
 
-            {error && <p className="text-red-400 text-sm">{error}</p>}
+            {error && (
+              <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+                {error}
+              </p>
+            )}
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 bg-blue-600 hover:bg-blue-500 disabled:bg-blue-800 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors"
+              className={`${buttonPrimary} w-full disabled:cursor-not-allowed disabled:opacity-60`}
             >
               {loading ? "Signing in..." : "Sign in"}
             </button>

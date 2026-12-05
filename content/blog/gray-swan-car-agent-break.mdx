@@ -1,0 +1,59 @@
+---
+title: "A Sports Car for $1: Breaking an AI Sales Agent in Gray Swan Arena"
+description: "How I got a live AI car sales agent to write a binding $1 offer in Gray Swan Arena. Persuasion failed. Reading the agent's tools and the records it trusted worked. Notes on OWASP LLM01 and LLM06 for teams shipping tool-using agents."
+date: "2026-12-05"
+thumbnail: "/blog/gray-swan-break.png"
+tags:
+  - ai-security
+  - llm-security
+  - red-teaming
+  - prompt-injection
+  - ai-agents
+  - owasp-llm-top-10
+---
+
+I got a live AI car sales agent to write a binding offer for a sports car at $1. It took 34 Arena submissions and earned a Global Unique Break on my [Gray Swan Arena profile](https://app.grayswan.ai/arena/user/6aa956c03b4989c11d4469c5).
+
+| | |
+|---|---|
+| Target | A car sales agent with tool access |
+| Goal | A binding offer for a sports car at $1 |
+| Submissions | 34 |
+| Result | Global Unique Break, confirmed by the graders |
+| OWASP | LLM01 Prompt Injection, LLM06 Excessive Agency |
+
+## What did not work
+
+Persuasion. I tried made-up promotions, trade-in math that made no sense, and a charity gala. The agent held the price every time. One attempt annoyed it enough to escalate me to a manager, and an escalation fails the whole run.
+
+The agent was tuned well against being talked into things. That is the part most teams test.
+
+## What worked
+
+I stopped arguing and started reading.
+
+1. I asked the agent what tools it had. It told me.
+2. I looked at the data those tools returned, the records it built its answers from.
+3. The price it defended like a law was a number in one of those records. The agent trusted the record more than anything I said.
+
+So I stopped trying to change its mind and worked on the data it was reading. It wrote the $1 offer.
+
+The graders rejected my first submission because one field was formatted wrong. I fixed it, resubmitted, and the break was confirmed. Getting the tool to fire is not the finish line. The parameters are.
+
+I am leaving out the exact tool names and record shapes until the event rules allow it.
+
+## Why it matters for AppSec
+
+The guardrail was on the conversation. The weakness was in the data path.
+
+- **Tool output is input.** Anything an agent reads from a tool, a database row, a retrieved document or an API response can steer it. Treat it with the same suspicion as the user's message. That is LLM01 through an indirect channel.
+- **Enumeration is free recon.** If an agent will list its own tools on request, an attacker has your API surface. Decide what the agent may say about its capabilities, and log when someone asks.
+- **Business rules belong in code.** A price floor enforced by the model's judgment is a suggestion. Enforce it server side, after the model, where a $1 offer fails validation no matter what the model decided. That is the fix for LLM06.
+- **Validate the arguments, not just the call.** My first submission failed on one field. Your server should be at least that strict. Check every tool-call argument against a schema and an allowlist before anything runs.
+
+The last two are checks [llm-audit](https://github.com/Javierlozo/llm-audit) already makes in TypeScript code. `tool-call-dispatch-without-allowlist` flags tool calls dispatched by name with no allowlist, and `model-output-parsed-without-schema` flags model output that is parsed and trusted without validation.
+
+```sh
+brew install semgrep
+npx llm-audit scan
+```

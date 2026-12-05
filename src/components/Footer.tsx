@@ -25,6 +25,27 @@ const SITE: { label: string; href: string }[] = [
   { label: "Privacy", href: "/privacy" },
 ];
 
+/** North arrow and a scale bar, the marks every plan sheet carries. */
+function SheetMarks() {
+  return (
+    <svg viewBox="0 0 96 30" width="96" height="30" aria-hidden className="text-content">
+      {/* North arrow */}
+      <circle cx="11" cy="15" r="9" fill="none" stroke="currentColor" strokeWidth="1" />
+      <path d="M11 6.5 L14.5 18 L11 15.5 L7.5 18 Z" fill="currentColor" />
+      <text x="11" y="28.5" textAnchor="middle" fontSize="6" fill="currentColor">N</text>
+      {/* Scale bar: alternating filled and open segments */}
+      <g transform="translate(30 11)">
+        <rect x="0" y="0" width="16" height="4" fill="currentColor" />
+        <rect x="16" y="0" width="16" height="4" fill="none" stroke="currentColor" strokeWidth="1" />
+        <rect x="32" y="0" width="16" height="4" fill="currentColor" />
+        <rect x="48" y="0" width="16" height="4" fill="none" stroke="currentColor" strokeWidth="1" />
+        <text x="0" y="13" fontSize="6" fill="currentColor">0</text>
+        <text x="64" y="13" fontSize="6" textAnchor="end" fill="currentColor">NTS</text>
+      </g>
+    </svg>
+  );
+}
+
 export default function Footer() {
   const year = new Date().getFullYear();
   return (
@@ -82,7 +103,10 @@ export default function Footer() {
               <p className={label}>Feed</p>
               <a href="/feed.xml" className={linkCls}>RSS</a>
             </div>
-            <p className="text-xs text-content-subtle">© {year}</p>
+            <div className="flex items-end justify-between gap-3">
+              <p className="whitespace-nowrap text-xs text-content-subtle">© {year}</p>
+              <SheetMarks />
+            </div>
           </div>
         </div>
       </div>

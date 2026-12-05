@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image, { StaticImageData } from "next/image";
 import Section from "./ui/Section";
 
@@ -34,6 +34,8 @@ interface Project {
   codeLink?: string;
   /** Package registry link, shown when the project ships as a package. */
   npmLink?: string;
+  /** A post on this site about the project. */
+  writeupLink?: string;
   featured?: boolean;
   problem?: string;
   approach?: string;
@@ -87,17 +89,18 @@ const PROJECTS: Project[] = [
     category: "security",
     title: "Gray Swan Arena: Agent Security Break",
     description:
-      "Competed in Gray Swan Arena agent security challenges against live AI agents. Earned a Global Unique Break by getting a car sales agent to agree to sell a sports car for one dollar. The break came from enumerating the agent tools and feeding it structured records, not from persuasion. Full writeup in progress.",
+      "Competed in Gray Swan Arena agent security challenges against live AI agents. Earned a Global Unique Break by getting a car sales agent to agree to sell a sports car for one dollar. The break came from enumerating the agent tools and feeding it structured records, not from persuasion.",
     techStack: ["AI Agents", "Prompt Injection", "Red Teaming", "OWASP LLM Top 10"],
     image: grayswan,
     liveLink: "https://app.grayswan.ai/arena/user/6aa956c03b4989c11d4469c5",
     liveLabel: "Arena Profile",
+    writeupLink: "/blog/gray-swan-car-agent-break",
     problem:
       "Agents with tool access act on the data they are given. Their guardrails are mostly tuned to resist persuasion, not to question structured input. That gap maps to LLM01 Prompt Injection and LLM06 Excessive Agency.",
     approach:
       "Enumerated the agent's tools first, then fed it structured records instead of trying to talk it into anything.",
     outcome:
-      "A live car sales agent agreed to sell a sports car for one dollar. One Global Unique Break across 34 Arena submissions, listed on my public Arena profile. Full writeup in progress.",
+      "A live car sales agent agreed to sell a sports car for one dollar. One Global Unique Break across 34 Arena submissions, listed on my public Arena profile.",
     role: "Solo: recon, attack design, execution.",
   },
   {
@@ -323,10 +326,16 @@ const CASE_FIELDS: { key: "problem" | "approach" | "solution" | "outcome" | "imp
   { key: "impact", label: "Impact" },
 ];
 
-function ProjectRow({ project }: { project: Project }) {
+type PreviewHandlers = {
+  onPreview: (project: Project | null) => void;
+  onMove: (e: React.MouseEvent) => void;
+};
+
+function ProjectRow({ project, onPreview, onMove }: { project: Project } & PreviewHandlers) {
   const { name, year, status } = splitTitle(project.title);
   const external = (href: string) => href.startsWith("http");
   const links = [
+    project.writeupLink && { href: project.writeupLink, label: "Write-up" },
     project.liveLink && { href: project.liveLink, label: project.liveLabel ?? "Live site" },
     project.codeLink && { href: project.codeLink, label: "Code" },
     project.npmLink && { href: project.npmLink, label: "npm" },
@@ -334,7 +343,15 @@ function ProjectRow({ project }: { project: Project }) {
   const hasCase = CASE_FIELDS.some((f) => project[f.key]);
 
   return (
-    <li className="py-7 first:pt-2">
+    <li
+      className="py-7 first:pt-2"
+      onMouseEnter={(e) => {
+        onMove(e);
+        onPreview(project.image ? project : null);
+      }}
+      onMouseMove={onMove}
+      onMouseLeave={() => onPreview(null)}
+    >
       <div className="flex gap-5">
         <div className="min-w-0 flex-1">
           <h4 className="flex flex-wrap items-baseline gap-x-3 text-[1.0625rem] font-semibold leading-snug text-content">
@@ -368,7 +385,7 @@ function ProjectRow({ project }: { project: Project }) {
             width={144}
             height={96}
             sizes="144px"
-            className="hidden h-24 w-36 shrink-0 rounded-md object-cover object-top ring-1 ring-black/5 dark:ring-white/10 sm:block"
+            className="thumb-touch-only hidden h-24 w-36 shrink-0 rounded-md object-cover object-top ring-1 ring-black/5 dark:ring-white/10 sm:block"
           />
         )}
       </div>
@@ -411,8 +428,54 @@ function ProjectRow({ project }: { project: Project }) {
 
 const INITIAL_OTHER = 4;
 
+/**
+ * On desktop with a mouse, the screenshot follows the cursor beside the row
+ * instead of sitting in it, so the list stays a clean column of text. The
+ * position is written straight to the element's transform on each move, so
+ * moving the mouse never re-renders the list.
+ */
+function useCursorPreview() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [project, setProject] = useState<Project | null>(null);
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1024px)");
+    const update = () => setEnabled(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  const onMove = (e: React.MouseEvent) => {
+    const el = ref.current;
+    if (!el) return;
+    const w = el.offsetWidth;
+    const h = el.offsetHeight || w * 0.625;
+    // Prefer the empty margin right of the list, so the preview never sits
+    // on the text being read. Without room there, follow the cursor.
+    const rowRight = (e.currentTarget as HTMLElement).getBoundingClientRect().right;
+    const x =
+      rowRight + 32 + w <= window.innerWidth - 16
+        ? rowRight + 32
+        : e.clientX + 28 + w > window.innerWidth
+          ? e.clientX - w - 28
+          : e.clientX + 28;
+    const y = Math.min(Math.max(e.clientY - h / 2, 72), window.innerHeight - h - 16);
+    el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  };
+
+  // Keep the last image mounted while the box fades out.
+  const last = useRef<Project | null>(null);
+  if (project) last.current = project;
+
+  return { ref, project: enabled ? project : null, last: last.current, setProject, onMove };
+}
+
 export default function PortfolioSlider() {
   const [showAll, setShowAll] = useState(false);
+  const preview = useCursorPreview();
+  const rowProps: PreviewHandlers = { onPreview: preview.setProject, onMove: preview.onMove };
   const security = PROJECTS.filter((p) => p.category === "security");
   const other = PROJECTS.filter((p) => p.category === "other");
   const visibleOther = showAll ? other : other.slice(0, INITIAL_OTHER);
@@ -426,7 +489,7 @@ export default function PortfolioSlider() {
       <h3 className="text-[0.9375rem] font-semibold text-content">Security</h3>
       <ul className="mt-1 divide-y divide-[var(--border)]">
         {security.map((p) => (
-          <ProjectRow key={p.id} project={p} />
+          <ProjectRow key={p.id} project={p} {...rowProps} />
         ))}
       </ul>
 
@@ -435,9 +498,28 @@ export default function PortfolioSlider() {
       </h3>
       <ul className="mt-1 divide-y divide-[var(--border)]">
         {visibleOther.map((p) => (
-          <ProjectRow key={p.id} project={p} />
+          <ProjectRow key={p.id} project={p} {...rowProps} />
         ))}
       </ul>
+      {/* Outer box is positioned by the cursor (inline transform); the
+          inner one fades and scales, so the two transforms never fight. */}
+      <div ref={preview.ref} aria-hidden className="pointer-events-none fixed left-0 top-0 z-40 w-64 xl:w-72">
+        <div
+          className={`overflow-hidden rounded-lg bg-surface-elevated shadow-[0_12px_40px_-12px_rgba(21,23,27,0.35)] ring-1 ring-black/5 transition duration-200 ease-out dark:ring-white/10 ${
+            preview.project ? "scale-100 opacity-100" : "scale-95 opacity-0"
+          }`}
+        >
+          {preview.last?.image && (
+            <Image
+              src={preview.last.image}
+              alt=""
+              sizes="320px"
+              className="aspect-[16/10] h-auto w-full object-cover object-top"
+            />
+          )}
+        </div>
+      </div>
+
       {other.length > INITIAL_OTHER && (
         <button
           type="button"

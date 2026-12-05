@@ -6,6 +6,7 @@ import { buttonPrimary, buttonSecondary } from "./ui/button";
 import CopyButton from "./ui/CopyButton";
 import { PROFILE } from "../data/profile";
 import { learningPath } from "../data/learningPath";
+import LlmFlowDrawing from "./LlmFlowDrawing";
 
 /**
  * The first screen answers what a recruiter checks in the first ten seconds:
@@ -45,7 +46,7 @@ const FACTS: { term: string; detail: React.ReactNode }[] = [
 
 export default function Hero() {
   return (
-    <section id="hero" aria-label="Introduction" className="pt-28 sm:pt-36">
+    <section id="hero" aria-label="Introduction" className="drafting-grid pt-28 sm:pt-36">
       <div className={FRAME}>
         <div className="flex items-center gap-4">
           <Image
@@ -65,7 +66,7 @@ export default function Hero() {
           Luis Javier Lozoya
         </h1>
 
-        <div className="mt-10 grid gap-x-16 gap-y-10 pb-20 sm:mt-12 sm:pb-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
+        <div className="mt-10 grid gap-x-16 gap-y-10 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
           <div className="max-w-[36rem]">
             <p className="text-lg leading-relaxed text-content sm:text-xl sm:leading-relaxed">
               I secure AI applications and the AWS systems they run on. I ship
@@ -119,6 +120,19 @@ export default function Hero() {
               for an honest read on the match.
             </div>
           </dl>
+        </div>
+
+        <div className="mt-20 pb-20 sm:mt-24 sm:pb-24">
+          <h2 className="font-display text-xl font-semibold tracking-tight text-content sm:text-2xl">
+            Where LLM apps break
+          </h2>
+          <p className="mt-2 max-w-[40rem] leading-relaxed text-content-muted">
+            Every rule in llm-audit, pinned to the spot in the request path
+            where it looks.
+          </p>
+          <div className="mt-8">
+            <LlmFlowDrawing />
+          </div>
         </div>
       </div>
     </section>

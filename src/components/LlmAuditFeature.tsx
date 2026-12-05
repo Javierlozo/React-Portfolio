@@ -59,6 +59,27 @@ export default function LlmAuditFeature() {
         ))}
       </ul>
 
+      <h4 className="mt-10 text-[0.9375rem] font-semibold text-content">On real code</h4>
+      <p className="mt-2 leading-relaxed text-content-muted">
+        I ran v0.11 on 21 well-known open-source TypeScript and JavaScript LLM
+        apps, chat templates included, and checked every match against the
+        source.
+      </p>
+      <dl className="mt-4 border-t border-gray-900 text-[0.9375rem] dark:border-gray-100">
+        {[
+          ["Scanned", "21 repos, 29,454 files"],
+          ["Matches", "193"],
+          ["Confirmed", "135 (70%), in 9 of the 21 repos"],
+          ["Missed", "40 of the 58 false positives were streams outside a request handler, like agent loops and eval scripts"],
+          ["Installs", "8,195 npm downloads since April 2026"],
+        ].map(([term, detail]) => (
+          <div key={term} className="grid grid-cols-[7rem_minmax(0,1fr)] gap-4 border-b border-divider py-2.5">
+            <dt className="text-content-subtle">{term}</dt>
+            <dd className="tabular text-content">{detail}</dd>
+          </div>
+        ))}
+      </dl>
+
       <div className="mt-8">
         <LlmAuditTerminalDemo />
       </div>

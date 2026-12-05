@@ -147,6 +147,7 @@ export default async function BlogPostPage({ params }: Props): Promise<JSX.Eleme
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "UTC",
   });
   const minutes = readingTimeMinutes(post.body);
   const { prev, next } = getAdjacentPosts(slug);

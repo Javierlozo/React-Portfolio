@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 import { useTheme } from "../contexts/ThemeContext";
 import { OPEN_EVENT } from "./CommandPalette";
 import { FRAME } from "./ui/Section";
@@ -186,7 +187,19 @@ export default function Navbar() {
                       : "text-content-subtle hover:text-content"
                   }`}
                 >
-                  <span className={isActive ? "border-b border-current pb-0.5" : ""}>{link.label}</span>
+                  <span className="relative">
+                    {link.label}
+                    {isActive && (
+                      // One underline that slides from link to link as the
+                      // reader scrolls, instead of blinking between them.
+                      <motion.span
+                        layoutId="nav-underline"
+                        aria-hidden
+                        className="absolute -bottom-1 left-0 right-0 h-px bg-current"
+                        transition={{ type: "spring", stiffness: 420, damping: 38 }}
+                      />
+                    )}
+                  </span>
                 </a>
               </li>
             );
@@ -207,7 +220,7 @@ export default function Navbar() {
           </button>
           <button
             type="button"
-            onClick={toggleTheme}
+            onClick={(e) => toggleTheme({ x: e.clientX, y: e.clientY })}
             className={iconButton}
             aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
           >

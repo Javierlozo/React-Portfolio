@@ -6,6 +6,8 @@ import { learningPath } from "@/src/data/learningPath";
 import gcih from "@/src/assets/certifications/GCIH.png";
 import gsec from "@/src/assets/certifications/GSEC.png";
 import gfact from "@/src/assets/certifications/GFACT.png";
+import sysadmin from "@/src/assets/certifications/System Adm.png";
+import introAi from "@/src/assets/certifications/Coursera.png";
 
 interface Cert {
   title: string;
@@ -42,8 +44,21 @@ const CERTS: Cert[] = [
     image: gfact,
     verifyLink: "https://www.credly.com/badges/e82ec125-f253-430a-9daa-b0146f3b056b",
   },
-  { title: "Cybersecurity / SysAdmin", full: "Certificate", issuer: "Purdue / Ivy Tech", date: "2023" },
-  { title: "Intro to AI", full: "Certificate", issuer: "Google (Coursera)", date: "2025" },
+  {
+    title: "Cybersecurity / SysAdmin",
+    full: "Certificate",
+    issuer: "Purdue / Ivy Tech",
+    date: "2023",
+    image: sysadmin,
+  },
+  {
+    title: "Intro to AI",
+    full: "Certificate",
+    issuer: "Google (Coursera)",
+    date: "2025",
+    image: introAi,
+    verifyLink: "https://coursera.org/verify/3NAKSPQSW0GC",
+  },
 ];
 
 function formatLastUpdated(iso: string): string {
