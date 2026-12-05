@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/src/lib/supabase";
+import { isAdmin } from "@/src/lib/admin-auth";
 
 function countBy<T>(arr: T[], key: keyof T): { name: string; count: number }[] {
   const map: Record<string, number> = {};
@@ -19,7 +20,7 @@ export async function GET(request: NextRequest) {
   }
 
   const { data: userData, error: authError } = await supabase.auth.getUser(token);
-  if (authError || !userData.user) {
+  if (authError || !isAdmin(userData.user)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

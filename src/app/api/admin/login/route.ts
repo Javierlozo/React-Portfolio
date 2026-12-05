@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/src/lib/supabase";
+import { createClient } from "@supabase/supabase-js";
+import { isAdmin } from "@/src/lib/admin-auth";
 import { rateLimit } from "@/src/lib/rate-limit";
 import { getIp } from "@/src/lib/get-ip";
 
@@ -21,12 +22,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 400 });
     }
 
-    const { data, error } = await supabase.auth.signInWithPassword({
+    // A separate client with no session storage: signing in on the shared
+    // service-role client would attach this user's session to it.
+    const auth = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      { auth: { persistSession: false, autoRefreshToken: false } }
+    );
+    const { data, error } = await auth.auth.signInWithPassword({
       email,
       password,
     });
 
-    if (error || !data.session) {
+    // Same answer for a wrong password and a valid non-admin account, so the
+    // endpoint does not reveal which accounts exist.
+    if (error || !data.session || !isAdmin(data.user)) {
       return NextResponse.json(
         { error: "Invalid credentials" },
         { status: 401 }
