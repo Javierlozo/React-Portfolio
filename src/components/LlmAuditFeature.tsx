@@ -1,6 +1,6 @@
 import React from "react";
 import Image from "next/image";
-import learnShot from "@/src/assets/pictures/llm-audit-learn.png";
+import learnShot from "@/src/assets/pictures/llm-audit-learn.webp";
 import LlmAuditTerminalDemo from "./LlmAuditTerminalDemo";
 import Section from "./ui/Section";
 import { buttonPrimary, buttonSecondary } from "./ui/button";

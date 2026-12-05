@@ -3,14 +3,10 @@ const isDev = process.env.NODE_ENV === 'development';
 
 const nextConfig = {
   images: {
-    // Every width x format x quality combo is a billed Vercel transformation.
-    formats: ['image/webp'],
-    deviceSizes: [640, 828, 1200, 1920],
-    imageSizes: [64, 128, 256],
-    // Lock quality so /_next/image?q=N can't be used to cache-bust and burn quota.
-    qualities: [75],
-    // /public files ship with max-age=0, so without this variants expire after 60s.
-    minimumCacheTTL: 2678400, // 31 days
+    // Vercel's optimizer is billed per transformation, and the free tier ran
+    // out twice (402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED). Images are
+    // sized and converted to WebP in the repo instead, and served as-is.
+    unoptimized: true,
   },
   compress: true,
   poweredByHeader: false,
