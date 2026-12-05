@@ -1,8 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTerminal } from "../app/llm-audit/icons";
 
 const COMMAND = "npx llm-audit demo";
 
@@ -27,7 +25,7 @@ const LINE_SPEED = 110;
 
 function lineClass(line: string) {
   if (line.includes("✗ error")) return "text-red-400 font-semibold";
-  if (line.includes("eval(")) return "text-amber-300";
+  if (line.includes("eval(")) return "text-accent-300";
   if (/^\s+(\d+ │|\.\.\.)/.test(line)) return "text-gray-500";
   if (line.startsWith("──")) return "text-gray-600";
   if (line.startsWith("test/")) return "text-gray-300 font-semibold";
@@ -82,7 +80,7 @@ export default function LlmAuditTerminalDemo() {
   const cursor = (
     <motion.span
       aria-hidden
-      className="inline-block w-[7px] h-[1em] align-[-2px] ml-[1px] bg-gray-100"
+      className="ml-[1px] inline-block h-[1em] w-[7px] bg-gray-100 align-[-2px]"
       animate={reduce ? undefined : { opacity: [1, 0, 1] }}
       transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
     />
@@ -91,33 +89,24 @@ export default function LlmAuditTerminalDemo() {
   return (
     <div
       ref={ref}
-      className="mt-6 overflow-hidden rounded-xl border border-gray-300 bg-gray-950 shadow-md dark:border-gray-700 max-w-2xl"
+      className="overflow-hidden rounded-lg bg-[#16171B] ring-1 ring-black/5 dark:ring-white/10"
     >
-      <div className="flex items-center justify-between px-4 py-2.5 bg-gray-900 border-b border-gray-700">
-        <div className="flex items-center gap-2">
-          <FontAwesomeIcon icon={faTerminal} className="text-gray-400 text-xs" />
-          <span className="font-mono text-[10px] uppercase tracking-widest text-gray-300">
-            {COMMAND}
-          </span>
-        </div>
+      <div className="flex items-center justify-between border-b border-white/10 px-4 py-2">
+        <span className="text-xs text-gray-400">Terminal, real output</span>
         {done && !reduce ? (
           <button
             type="button"
             onClick={() => setRun((r) => r + 1)}
-            className="font-mono text-[10px] uppercase tracking-widest text-gray-400 hover:text-amber-300 transition-colors"
+            className="text-xs text-gray-400 transition-colors hover:text-white"
           >
-            replay
+            Replay
           </button>
-        ) : (
-          <span className="font-mono text-[10px] uppercase tracking-widest text-gray-400">
-            output
-          </span>
-        )}
+        ) : null}
       </div>
-      <pre className="m-0 overflow-x-auto p-4 text-[11px] sm:text-[12px] leading-relaxed text-gray-100 font-mono">
+      <pre className="m-0 overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-gray-100 sm:text-[12px]">
         <code>
           <span className="block">
-            <span className="text-emerald-400">$</span>{" "}
+            <span className="text-gray-500">$</span>{" "}
             {COMMAND.slice(0, typed)}
             {typed < COMMAND.length && cursor}
           </span>
@@ -135,7 +124,7 @@ export default function LlmAuditTerminalDemo() {
           ))}
           {done && (
             <span className="block">
-              <span className="text-emerald-400">$</span> {cursor}
+              <span className="text-gray-500">$</span> {cursor}
             </span>
           )}
         </code>

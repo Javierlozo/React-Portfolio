@@ -1,122 +1,120 @@
-"use client";
 import React from "react";
-import { buttonPrimary, buttonSecondary } from "./ui/button";
-import { containerShell, SECTION_TONE } from "./ui/Section";
-import Link from "next/link";
 import Image from "next/image";
 import learnShot from "@/src/assets/pictures/llm-audit-learn.png";
 import LlmAuditTerminalDemo from "./LlmAuditTerminalDemo";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faShieldHalved,
-  faTerminal,
-  faArrowRight,
-  faGithub,
-  faNpm,
-} from "../app/llm-audit/icons";
+import Section from "./ui/Section";
+import { buttonPrimary, buttonSecondary } from "./ui/button";
+import CopyButton from "./ui/CopyButton";
 
 const REPO_URL = "https://github.com/Javierlozo/llm-audit";
 const NPM_URL = "https://www.npmjs.com/package/llm-audit";
+const SITE_URL = "https://llm-audit.luislozoya.com";
+const INSTALL = "npm i -D llm-audit";
+
+// What the 12 rules catch, grouped, with the OWASP LLM ID each rule's
+// metadata carries (node_modules/llm-audit/rules/*.yaml). The full list
+// lives on the llm-audit site.
+const CATCHES: { id: string; what: string }[] = [
+  { id: "LLM01", what: "Untrusted input in a system prompt, a prompt template, or retrieved context placed in the system role" },
+  { id: "LLM02", what: "Hardcoded LLM API keys, and secrets placed in prompt context" },
+  { id: "LLM03", what: "Model tool calls dispatched without an allowlist" },
+  { id: "LLM08", what: "A system prompt shipped in the client bundle" },
+  { id: "LLM10", what: "Model output reaching eval, child_process or dangerouslySetInnerHTML, parsed without a schema, or rendered as unsanitized markdown" },
+];
 
 export default function LlmAuditFeature() {
   return (
-    <section
-      id="llm-audit"
-      className={`py-20 sm:py-24 ${SECTION_TONE.inverted}`}
-    >
-      <div className={containerShell("feature")}>
-        <p className="font-mono text-xs font-semibold uppercase tracking-widest mb-3 text-amber-700 dark:text-amber-400">
-          <FontAwesomeIcon icon={faShieldHalved} className="mr-2" />
-          Flagship project · Open source · MIT
-        </p>
-        <h2 className="text-3xl sm:text-4xl font-bold leading-tight tracking-tight mb-4 text-content">
-          <span className="font-mono text-amber-600 dark:text-amber-400">
-            llm-audit
-          </span>
-        </h2>
-        <p className="text-lg sm:text-xl leading-relaxed mb-8 max-w-3xl text-gray-700 dark:text-gray-300">
-          Static analysis for TypeScript and JavaScript LLM applications.
-          OWASP LLM Top 10 at commit time. It catches the security failure
-          modes AI coding assistants quietly introduce, in the TS/JS ecosystem
-          Semgrep&apos;s official AI pack does not cover.
-        </p>
+    <Section id="llm-audit" title="Selected work" note="Flagship, open source, MIT">
+      <h3 className="font-display text-[1.75rem] font-semibold leading-tight tracking-tight text-content sm:text-[2rem]">
+        llm-audit
+      </h3>
+      <p className="mt-3 text-lg leading-relaxed text-content-muted">
+        Static analysis for TypeScript and JavaScript LLM applications. OWASP
+        LLM Top 10 at commit time. It catches the security failure modes AI
+        coding assistants quietly introduce, in the TS/JS ecosystem
+        Semgrep&apos;s official AI pack does not cover.
+      </p>
 
-        {/* Install */}
-        <div className="overflow-hidden rounded-xl border border-amber-300 bg-gray-950 shadow-md dark:border-amber-500/40 max-w-2xl">
-          <div className="flex items-center justify-between px-4 py-2.5 bg-gray-900 border-b border-amber-500/30">
-            <div className="flex items-center gap-2">
-              <FontAwesomeIcon
-                icon={faTerminal}
-                className="text-amber-400 text-xs"
-              />
-              <span className="font-mono text-[10px] uppercase tracking-widest text-amber-300">
-                install
-              </span>
-            </div>
-            <span className="font-mono text-[10px] uppercase tracking-widest text-gray-400">
-              shell
-            </span>
-          </div>
-          <pre className="m-0 overflow-x-auto p-4 text-[13px] leading-relaxed text-gray-100 font-mono">
-            <code>{`npm i -D llm-audit
-npx llm-audit demo           # all 12 rules vs bundled vulnerable fixtures`}</code>
-          </pre>
-        </div>
-
-        {/* Real output */}
-        <LlmAuditTerminalDemo />
-
-        {/* Lessons */}
-        <div className="mt-12 max-w-3xl">
-          <h3 className="text-xl sm:text-2xl font-semibold mb-3 text-content">
-            It also teaches the fix.
-          </h3>
-          <p className="text-base sm:text-lg leading-relaxed mb-6 text-gray-700 dark:text-gray-300">
-            <code className="font-mono text-amber-600 dark:text-amber-400">
-              npx llm-audit learn
-            </code>{" "}
-            turns a scan into one lesson per mistake, built from your own code:
-            every flagged line, how the attack works, and a fix prompt for your
-            AI tool that already lists each place to change. It is a static
-            page. Nothing leaves your browser.
-          </p>
-          <Image
-            src={learnShot}
-            alt="The llm-audit lessons page for a scan of a sample support bot: 7 mistakes in 9 places, a numbered list of lessons, and lesson 1, Your system prompt ships to the browser, with the flagged lines in ChatBox.tsx highlighted"
-            sizes="(min-width: 768px) 768px, 100vw"
-            className="w-full h-auto rounded-xl border border-gray-700 shadow-md"
-          />
-        </div>
-
-        {/* CTAs */}
-        <div className="flex flex-wrap gap-3 mt-8">
-          <Link
-            href="https://llm-audit.luislozoya.com"
-            className={buttonPrimary}
-          >
-            Website, all 12 rules, and the lessons
-            <FontAwesomeIcon icon={faArrowRight} className="text-xs" />
-          </Link>
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noreferrer noopener"
-            className={buttonSecondary}
-          >
-            <FontAwesomeIcon icon={faGithub} />
-            GitHub
-          </a>
-          <a
-            href={NPM_URL}
-            target="_blank"
-            rel="noreferrer noopener"
-            className={buttonSecondary}
-          >
-            <FontAwesomeIcon icon={faNpm} className="text-[#cb3837]" />
-            npm
-          </a>
-        </div>
+      <div className="mt-6 flex items-center justify-between gap-3 rounded-lg border border-divider bg-surface-elevated py-1.5 pl-4 pr-1.5">
+        <code className="font-mono text-sm text-content">
+          <span className="select-none text-content-subtle">$ </span>
+          {INSTALL}
+        </code>
+        <CopyButton
+          value={INSTALL}
+          label="Copy install command"
+          className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm text-content-subtle hover:bg-gray-100 hover:text-content dark:hover:bg-gray-800"
+        >
+          Copy
+        </CopyButton>
       </div>
-    </section>
+
+      <h4 className="mt-10 text-[0.9375rem] font-semibold text-content">What it catches</h4>
+      <ul className="mt-3 divide-y divide-[var(--border)] border-y border-divider">
+        {CATCHES.map((c) => (
+          <li key={c.id} className="grid grid-cols-[4rem_minmax(0,1fr)] gap-3 py-2.5 text-[0.9375rem]">
+            <span className="font-mono text-sm text-accent">{c.id}</span>
+            <span className="text-content-muted">{c.what}</span>
+          </li>
+        ))}
+      </ul>
+
+      <h4 className="mt-10 text-[0.9375rem] font-semibold text-content">On real code</h4>
+      <p className="mt-2 leading-relaxed text-content-muted">
+        I ran v0.11 on 21 well-known open-source TypeScript and JavaScript LLM
+        apps, chat templates included, and checked every match against the
+        source.
+      </p>
+      <dl className="mt-4 border-t border-gray-900 text-[0.9375rem] dark:border-gray-100">
+        {[
+          ["Scanned", "21 repos, 29,454 files"],
+          ["Matches", "193"],
+          ["Confirmed", "135 (70%), in 9 of the 21 repos"],
+          ["Missed", "40 of the 58 false positives were streams outside a request handler, like agent loops and eval scripts"],
+          ["Installs", "8,195 npm downloads since April 2026"],
+        ].map(([term, detail]) => (
+          <div key={term} className="grid grid-cols-[7rem_minmax(0,1fr)] gap-4 border-b border-divider py-2.5">
+            <dt className="text-content-subtle">{term}</dt>
+            <dd className="tabular text-content">{detail}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="mt-8">
+        <LlmAuditTerminalDemo />
+      </div>
+
+      <h4 className="mt-12 text-[0.9375rem] font-semibold text-content">It also teaches the fix</h4>
+      <p className="mt-2 leading-relaxed text-content-muted">
+        <code className="font-mono text-[0.875rem] text-content">npx llm-audit learn</code>{" "}
+        turns a scan into one lesson per mistake, built from your own code:
+        every flagged line, how the attack works, and a fix prompt for your AI
+        tool that already lists each place to change. It is a static page.
+        Nothing leaves your browser.
+      </p>
+      <figure className="mt-5">
+        <Image
+          src={learnShot}
+          alt="The llm-audit lessons page for a scan of a sample support bot: 7 mistakes in 9 places, a numbered list of lessons, and lesson 1, Your system prompt ships to the browser, with the flagged lines in ChatBox.tsx highlighted"
+          sizes="(min-width: 768px) 704px, 100vw"
+          className="h-auto w-full rounded-lg ring-1 ring-black/5 dark:ring-white/10"
+        />
+        <figcaption className="mt-2 text-sm text-content-subtle">
+          The lessons page for a scan of a sample support bot.
+        </figcaption>
+      </figure>
+
+      <div className="mt-8 flex flex-wrap gap-3">
+        <a href={SITE_URL} className={buttonPrimary}>
+          See all 12 rules
+        </a>
+        <a href={REPO_URL} target="_blank" rel="noreferrer noopener" className={buttonSecondary}>
+          GitHub
+        </a>
+        <a href={NPM_URL} target="_blank" rel="noreferrer noopener" className={buttonSecondary}>
+          npm
+        </a>
+      </div>
+    </Section>
   );
 }

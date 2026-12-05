@@ -3,6 +3,7 @@ import { LABS, getLabPath } from '../data/labs'
 import { getStandalonePosts } from '../lib/blog-mdx'
 import { getAllNoteParams } from '../lib/notes-mdx'
 import { NOTES_REPOS } from '../data/notes'
+import { PROFILE } from '../data/profile'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://www.luislozoya.com'
@@ -24,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: baseUrl,
-      lastModified: new Date(),
+      lastModified: new Date(PROFILE.updated),
       changeFrequency: 'monthly',
       priority: 1,
     },
@@ -51,6 +52,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/labs/cheatsheet`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.5,
+    },
+    {
+      url: `${baseUrl}/labs/gcih-index`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.5,
     },
     // Low priority, but listed: a privacy page nothing points at from the
     // index is one a reader has to already know about.

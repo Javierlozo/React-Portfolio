@@ -9,12 +9,28 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
-        display: ['var(--font-display)', 'var(--font-inter)', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        display: ['var(--font-sans)', 'system-ui', 'sans-serif'],
         mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
         burtons: 'burtons',
       },
       colors: {
+        // The neutral ramp. Overrides Tailwind's blue-leaning gray so the
+        // hundreds of raw gray-* classes on inner pages sit on the same
+        // graphite as the tokens in globals.css.
+        gray: {
+          50: '#F6F7F8',
+          100: '#EEEFF1',
+          200: '#E2E4E7',
+          300: '#CDD0D5',
+          400: '#A0A4AC',
+          500: '#747983',
+          600: '#575C66',
+          700: '#3F434B',
+          800: '#2A2D33',
+          900: '#1B1D21',
+          950: '#111214',
+        },
         surface: {
           DEFAULT: 'var(--bg)',
           elevated: 'var(--bg-elev)',
@@ -25,7 +41,20 @@ module.exports = {
           muted: 'var(--text-muted)',
           subtle: 'var(--text-subtle)',
         },
+        // Cyanotype blue, the only accent. The numeric ramp is for tints
+        // and callouts; DEFAULT follows the theme.
         accent: {
+          50: '#EEF1FD',
+          100: '#DDE3FB',
+          200: '#BCC8F7',
+          300: '#9AACF3',
+          400: '#7F93F0',
+          500: '#4F66E0',
+          600: '#3249D3',
+          700: '#2840B4',
+          800: '#233690',
+          900: '#1F2F6E',
+          950: '#141D45',
           DEFAULT: 'var(--accent)',
           soft: 'var(--accent-soft)',
           warm: 'var(--accent-warm)',

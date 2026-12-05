@@ -1,22 +1,19 @@
-"use client";
 import React from "react";
-import { containerShell } from "./ui/Section";
 import Link from "next/link";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
+import { containerShell } from "./ui/Section";
 
 export default function LabNotFound() {
   return (
-    <div className="min-h-screen pt-20 sm:pt-24 pb-12 sm:pb-16 bg-surface">
-      <div className={containerShell("narrow")}>
-        <h1 className="text-xl sm:text-2xl font-medium text-content">
+    <div className="min-h-screen bg-surface pb-16 pt-28 sm:pt-32">
+      <div className={containerShell("prose")}>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-content sm:text-5xl">
           Lab not found
         </h1>
-        <Link
-          href="/#security-labs"
-          className="inline-flex items-center gap-2 mt-4 text-sm text-amber-700 dark:text-amber-400"
-        >
-          <FontAwesomeIcon icon={faArrowLeft} /> Back to Security Labs
+        <p className="mt-4 text-lg leading-relaxed text-content-muted">
+          The write-up may have moved. Every published lab is listed on the home page.
+        </p>
+        <Link href="/#security-labs" className="link mt-6 inline-block text-[0.9375rem]">
+          All labs
         </Link>
       </div>
     </div>

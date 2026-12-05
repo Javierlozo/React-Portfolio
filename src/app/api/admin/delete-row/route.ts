@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/src/lib/supabase";
+import { isAdmin } from "@/src/lib/admin-auth";
 
 export async function DELETE(request: NextRequest) {
   const token = request.cookies.get("admin_token")?.value;
@@ -8,7 +9,7 @@ export async function DELETE(request: NextRequest) {
   }
 
   const { data: userData, error: authError } = await supabase.auth.getUser(token);
-  if (authError || !userData.user) {
+  if (authError || !isAdmin(userData.user)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

@@ -2,57 +2,62 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ---------- Design tokens (terminal-forward palette) ---------- */
+/* ---------- Design tokens ----------
+   Graphite and paper, one cyanotype blue. The accent is the color of a
+   blueprint: the drawings this site borrows its layout from. */
 
 :root,
-/* Sections forced dark inside light mode (Section tone="inverted"). */
-.dark {
-  --bg: #0B1220;
-  --bg-elev: #0F172A;
-  --fg: #E5E7EB;
-  --fg-muted: #9CA3AF;
-  --border: #374151;
-  --accent: #22C55E;           /* terminal green, calmer than neon */
-  --accent-soft: rgba(34, 197, 94, 0.12);
-  /* Warm accent: labs, in-progress state, study material */
-  --accent-warm: #FBBF24;
-  --accent-warm-soft: rgba(245, 158, 11, 0.12);
-  --accent-warm-border: rgba(245, 158, 11, 0.30);
-  /* Component palette. Values match the raw classes these tokens replace,
-     so adopting them is a no-op visually. */
-  --text-primary: #FFFFFF;
-  --text-muted: #D1D5DB;
-  --text-subtle: #9CA3AF;
-  --card: #1F2937;
-  --link: #60A5FA;
-  --link-hover: #93C5FD;
-  --scrollbar-thumb: #374151;
+.light {
+  --bg: #FAFAFB;
+  --bg-elev: #FFFFFF;
+  --fg: #15171B;
+  --fg-muted: #4E535C;
+  --border: #E2E4E7;
+  --rule-strong: #15171B;
+  --underline: #A0A4AC;
+  --accent: #2840B4;
+  --accent-soft: rgba(40, 64, 180, 0.08);
+  /* Warm accent kept as an alias so older components resolve to the same
+     single accent instead of a second hue. */
+  --accent-warm: #2840B4;
+  --accent-warm-soft: rgba(40, 64, 180, 0.07);
+  --accent-warm-border: #BCC8F7;
+  --text-primary: #15171B;
+  --text-muted: #4E535C;
+  --text-subtle: #6A6F79;
+  --card: #FFFFFF;
+  --link: #2840B4;
+  --link-hover: #1F2F6E;
+  --scrollbar-thumb: #CDD0D5;
   --scrollbar-track: transparent;
 
-  /* Reading measures. Keeps page widths from drifting apart again. */
-  --measure-narrow: 56rem;  /* long-form prose */
+  --measure-narrow: 44rem;  /* long-form prose */
   --measure-wide: 64rem;    /* index and landing pages */
-  --measure-page: 80rem;    /* full-bleed card grids */
+  --measure-page: 72rem;    /* full-bleed grids */
 }
 
-.light {
-  --bg: #FAFAF9;
-  --bg-elev: #FFFFFF;
-  --fg: #1F2937;
-  --fg-muted: #6B7280;
-  --border: #E5E7EB;
-  --accent: #15803D;
-  --accent-soft: rgba(21, 128, 61, 0.10);
-  --accent-warm: #B45309;
-  --accent-warm-soft: rgba(180, 83, 9, 0.08);
-  --accent-warm-border: #FCD34D;
-  --text-primary: #111827;
-  --text-muted: #4B5563;
-  --text-subtle: #6B7280;
-  --card: #FFFFFF;
-  --link: #2563EB;
-  --link-hover: #1D4ED8;
-  --scrollbar-thumb: #9CA3AF;
+/* Dark, and sections forced dark inside light mode. */
+.dark {
+  --bg: #131417;
+  --bg-elev: #191A1E;
+  --fg: #ECEDEF;
+  --fg-muted: #B4B8C0;
+  --border: #2C2F35;
+  --rule-strong: #ECEDEF;
+  --underline: #5C616B;
+  --accent: #8FA2F3;
+  --accent-soft: rgba(143, 162, 243, 0.12);
+  --accent-warm: #8FA2F3;
+  --accent-warm-soft: rgba(143, 162, 243, 0.10);
+  --accent-warm-border: rgba(143, 162, 243, 0.30);
+  --text-primary: #ECEDEF;
+  --text-muted: #B4B8C0;
+  --text-subtle: #8C919B;
+  --card: #1C1E22;
+  --link: #9AACF3;
+  --link-hover: #C3CEF8;
+  --scrollbar-thumb: #3F434B;
+  --scrollbar-track: transparent;
 }
 
 /* ---------- Base ---------- */
@@ -65,6 +70,10 @@ html {
 body {
   color: var(--fg);
   background: var(--bg);
+  font-size: 1rem;
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "ss01", "cv11";
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -73,15 +82,37 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   color: var(--fg);
-  font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.012em;
 }
+
+/* Expanded width for display type: drafting-sheet lettering. Archivo is a
+   variable font with a width axis, so this costs no extra file. */
+.font-display,
+.type-wide {
+  font-stretch: 118%;
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
 
 a {
   color: var(--link);
   text-decoration: none;
-  transition: color 0.15s ease;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+/* Inline prose link: underline that sits below descenders. */
+.link {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--underline);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+.link:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
 }
 a:hover {
   color: var(--link-hover);
@@ -90,7 +121,7 @@ a:hover {
 /* ---------- Focus ring ---------- */
 
 *:focus-visible {
-  outline: 2px solid var(--link);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -219,4 +250,90 @@ a:hover {
   a, button, [role="button"] {
     -webkit-tap-highlight-color: transparent;
   }
+}
+
+/* ---------- Drafting layer ----------
+   The craft details. Each one is tied to the drawing-sheet concept, and
+   every animation here collapses under prefers-reduced-motion (above). */
+
+/* Blueprint grid behind the hero: a 24px minor grid and a 120px major grid,
+   faded out toward the edges so it reads as paper, not pattern. */
+.drafting-grid {
+  position: relative;
+  isolation: isolate;
+}
+.drafting-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, #000 30%, transparent 100%);
+}
+:root, .light { --grid-minor: rgba(40, 64, 180, 0.045); --grid-major: rgba(40, 64, 180, 0.09); }
+.dark { --grid-minor: rgba(143, 162, 243, 0.04); --grid-major: rgba(143, 162, 243, 0.08); }
+
+/* Sheet A-1, the hero drawing. */
+.drawing svg { font-family: var(--font-sans), system-ui, sans-serif; overflow: visible; }
+.drawing-fill { fill: var(--bg-elev); stroke: var(--fg); stroke-width: 1.25; }
+.drawing-hair { stroke: var(--border); stroke-width: 1; }
+.drawing-label { fill: var(--fg); font-size: 14px; font-weight: 600; font-stretch: 112%; }
+.drawing-sub { fill: var(--text-subtle); font-size: 12.5px; font-family: var(--font-mono), ui-monospace, monospace; }
+.drawing-box, .drawing-sub, .drawing-line, .drawing-tag { transition: opacity 0.2s ease, stroke 0.2s ease, fill 0.2s ease; }
+.drawing-box.is-dim, .drawing-sub.is-dim { opacity: 0.3; }
+.drawing-line {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.25;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-line 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.drawing-line.is-dim { opacity: 0.2; }
+.drawing-lit { fill: none; stroke: var(--accent); stroke-width: 2; pointer-events: none; }
+.drawing-dot { fill: var(--fg); }
+.drawing-tag { cursor: pointer; outline: none; }
+.drawing-tag circle { fill: var(--bg); stroke: var(--accent); stroke-width: 1.25; transition: fill 0.15s ease; }
+.drawing-tag text { fill: var(--accent); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; }
+.drawing-tag.is-on circle, .drawing-tag:hover circle, .drawing-tag:focus-visible circle { fill: var(--accent); }
+.drawing-tag.is-on text, .drawing-tag:hover text, .drawing-tag:focus-visible text { fill: var(--bg); }
+.drawing-tag:focus-visible circle { stroke-width: 3; }
+.drawing-tag.is-dim { opacity: 0.35; }
+.drawing-stamp line { stroke: var(--fg); stroke-width: 1; }
+.drawing-stamp text { fill: var(--text-subtle); font-size: 12px; }
+@keyframes draw-line { to { stroke-dashoffset: 0; } }
+
+/* Disclosures open and close by animating their height, where the browser
+   supports ::details-content. Elsewhere they snap, which is fine. */
+:root { interpolate-size: allow-keywords; }
+details::details-content {
+  block-size: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: block-size 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, content-visibility 0.32s allow-discrete;
+}
+details[open]::details-content { block-size: auto; opacity: 1; }
+
+/* Theme toggle: the new theme wipes in from the toggle as a circle
+   (View Transitions API; see ThemeContext). */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: theme-wipe 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes theme-wipe {
+  from { clip-path: circle(0 at var(--wipe-x, 100%) var(--wipe-y, 0%)); }
+  to   { clip-path: circle(var(--wipe-r, 150%) at var(--wipe-x, 100%) var(--wipe-y, 0%)); }
+}
+
+/* Project rows: on a desktop with a mouse the screenshot follows the cursor
+   (PortfolioSlider), so the in-row thumbnail is for touch screens only. */
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  .thumb-touch-only { display: none !important; }
 }

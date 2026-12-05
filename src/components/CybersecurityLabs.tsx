@@ -1,29 +1,8 @@
 "use client";
-import React, { useRef, useState, useEffect } from "react";
-import { containerShell } from "./ui/Section";
-import { headingClass } from "./ui/SectionHeading";
-import Section from "./ui/Section";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faFlask,
-  faWrench,
-  faArrowRight,
-  faNetworkWired,
-  faCloud,
-  faKey,
-  faShieldHalved,
-  faGlobe,
-  faChartBar,
-  faLock,
-  faCrosshairs,
-  faDesktop,
-  faTerminal,
-  faBug,
-  faBookOpen,
-} from "@fortawesome/free-solid-svg-icons";
-import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
+import Section from "./ui/Section";
 import {
   LABS,
   getLabPath,
@@ -34,109 +13,6 @@ import {
 } from "../data/labs";
 import { BLOG_METADATA } from "../data/blog";
 import { NOTES_REPOS } from "../data/notes";
-import RevealText from "./RevealText";
-import BorderDrawButton from "./BorderDrawButton";
-
-
-const FOCUS_ICONS: Record<string, IconDefinition> = {
-  "Network Forensics": faNetworkWired,
-  "Cloud Network Forensics": faCloud,
-  "Password Management & Cryptography": faKey,
-  "Data Security & DLP": faShieldHalved,
-  "Network Security": faGlobe,
-  "Malware Analysis": faBug,
-  "Web Application Security": faGlobe,
-  "SIEM & Log Analysis": faChartBar,
-  "Cryptography": faLock,
-  "Intrusion Detection": faCrosshairs,
-  "Windows Security": faDesktop,
-  "Linux Security": faTerminal,
-};
-
-const DOMAIN_ICONS: Record<LabDomain, IconDefinition> = {
-  "Network Security & Forensics": faNetworkWired,
-  "Incident Response & Threat Hunting": faCrosshairs,
-  "Endpoint & Platform Security": faDesktop,
-  "Application & Data Security": faShieldHalved,
-};
-
-const labSkillTags = (() => {
-  const completed = LABS.filter((l) => !l.comingSoon);
-  const focuses = [...new Set(completed.map((l) => l.focus).filter(Boolean))] as string[];
-  const tools = [...new Set(completed.flatMap((l) => l.tools))];
-  return [...new Set([...focuses, ...tools])].slice(0, 10);
-})();
-
-function useReveal(threshold = 0.15) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVisible(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setVisible(true); observer.disconnect(); } },
-      { threshold, rootMargin: "0px 0px -60px 0px" }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-  return { ref, visible };
-}
-
-function LabCard({ lab, index }: { lab: (typeof LABS)[number]; index: number }) {
-  const { ref, visible } = useReveal();
-
-  return (
-    <div
-      ref={ref}
-      className="transition-all duration-700 ease-out"
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? "translateY(0)" : "translateY(32px)",
-        transitionDelay: `${index * 100}ms`,
-      }}
-    >
-      <article className="group relative rounded-2xl overflow-hidden flex flex-col bg-white border border-gray-200 hover:border-amber-400 transition-colors duration-300 dark:bg-gray-800/90 dark:border-gray-700/50 dark:hover:border-amber-500/60">
-        <div className="relative px-5 pt-5 pb-4 border-b border-gray-100 dark:border-gray-700/50">
-          <FontAwesomeIcon
-            icon={FOCUS_ICONS[lab.focus ?? ""] ?? faFlask}
-            className="absolute top-4 right-4 text-3xl opacity-10 text-content"
-          />
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-amber-700 dark:text-amber-400/80">
-            {lab.focus ?? "Security"}
-          </span>
-          <h3 className="font-medium mt-1 leading-snug text-content">
-            {lab.title}
-          </h3>
-        </div>
-        <div className="p-4 sm:p-5 md:p-6 flex flex-col h-full">
-          <p className="text-sm leading-relaxed mb-3 flex-1 text-content-muted">
-            {lab.summary}
-          </p>
-          <div className="flex flex-wrap gap-1.5 mb-4">
-            {lab.tools.slice(0, 4).map((tool) => (
-              <span
-                key={tool}
-                className="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
-              >
-                <FontAwesomeIcon icon={faWrench} className="text-[10px] mr-1 opacity-50" />
-                {tool}
-              </span>
-            ))}
-          </div>
-          <BorderDrawButton as="a" href={getLabPath(lab)} className="w-full justify-center">
-            Read write-up
-            <FontAwesomeIcon icon={faArrowRight} className="text-[10px]" />
-          </BorderDrawButton>
-        </div>
-      </article>
-    </div>
-  );
-}
 
 const FEATURED_COUNT = 6;
 
@@ -181,135 +57,113 @@ export default function CybersecurityLabs() {
   const hasMoreLabs = completedLabs.length > FEATURED_COUNT;
 
   return (
-    <Section id="security-labs" container={false}>
-      <div className={containerShell("grid")}>
-        <div className="text-center mb-10 sm:mb-12 md:mb-16">
-          <div className="flex items-center justify-center gap-2 sm:gap-4 mb-4">
-            <div className="p-2 rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400">
-              <FontAwesomeIcon icon={faFlask} className="text-xl" />
-            </div>
-            <h2 className={headingClass}>
-              Security Labs
-            </h2>
-            <span className="font-mono text-xs sm:text-sm font-semibold tabular-nums px-3 py-1 rounded-full whitespace-nowrap bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20">
-              {allCompletedLabs.length} labs
-            </span>
-          </div>
-          <RevealText
-            as="p"
-            delay={200}
-            className="text-base sm:text-lg md:text-xl max-w-3xl mx-auto mb-5 text-content-muted"
-          >
-            Hands-on labs with real captures and full writeups.
-          </RevealText>
-          <div className="flex flex-wrap justify-center gap-2 max-w-2xl mx-auto">
-            {labSkillTags.map((skill) => (
-              <span
-                key={skill}
-                className="text-xs px-3 py-1 rounded-full bg-gray-100 text-content-subtle border border-divider dark:bg-gray-800"
-              >
-                {skill}
-              </span>
-            ))}
-          </div>
-        </div>
+    <Section
+      id="security-labs"
+      title="Labs"
+      note={`${allCompletedLabs.length} write-ups from SANS Cyber Academy`}
+    >
+      <p className="leading-relaxed text-content-muted">
+        Hands-on labs with real captures and full write-ups. Each one leads
+        with the numbers and the finding, then the technique, then why it
+        matters for application security.
+      </p>
 
-        <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8 sm:mb-10">
-          {domainCounts.map(({ domain, count }) => {
-            const isActive = activeDomain === domain;
-            return (
-              <button
-                key={domain}
-                onClick={() => {
-                  setActiveDomain(domain);
-                  setShowAllLabs(false);
-                }}
-                aria-pressed={isActive}
-                title={domain}
-                className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full text-sm font-medium transition-colors ${ isActive ? "bg-amber-600 text-white dark:bg-amber-500 dark:text-gray-900" : "bg-white text-content-muted border border-divider hover:border-gray-300 dark:bg-gray-800/50 dark:hover:border-gray-600" }`}
-              >
-                <FontAwesomeIcon icon={DOMAIN_ICONS[domain]} className="text-xs" />
-                {LAB_DOMAIN_SHORT[domain]}
-                <span className={`text-xs ${isActive ? "opacity-80" : "opacity-50"}`}>
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6">
-          {visibleLabs.map((lab, i) => (
-            <LabCard key={lab.id} lab={lab} index={i} />
-          ))}
-        </div>
-
-        {hasMoreLabs && (
-          <div className="mt-8 sm:mt-10 flex justify-center">
+      <div role="group" aria-label="Filter labs by domain" className="mt-6 flex flex-wrap gap-2">
+        {domainCounts.map(({ domain, count }) => {
+          const isActive = activeDomain === domain;
+          return (
             <button
+              key={domain}
               type="button"
-              onClick={() => setShowAllLabs((v) => !v)}
-              className="px-6 py-2.5 text-sm font-medium rounded-lg border transition-colors border-amber-600 text-amber-700 hover:bg-amber-50 dark:border-amber-500/60 dark:text-amber-400 dark:hover:bg-amber-500/10"
+              onClick={() => {
+                setActiveDomain(domain);
+                setShowAllLabs(false);
+              }}
+              aria-pressed={isActive}
+              title={domain}
+              className={`inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm transition-colors ${
+                isActive
+                  ? "border-gray-900 bg-gray-900 text-white dark:border-gray-100 dark:bg-gray-100 dark:text-gray-900"
+                  : "border-gray-300 text-content-muted hover:border-gray-500 hover:text-content dark:border-gray-700 dark:hover:border-gray-500"
+              }`}
             >
-              {showAllLabs ? "Show less" : `Show all ${completedLabs.length} labs`}
+              {LAB_DOMAIN_SHORT[domain]}
+              <span className="tabular opacity-60">{count}</span>
             </button>
-          </div>
-        )}
+          );
+        })}
+      </div>
 
-        <div className="mt-6 flex justify-center">
-          <Link
-            href="/labs/cheatsheet"
-            className="text-sm font-medium transition-colors text-amber-700 hover:text-amber-800 dark:text-amber-400/80 dark:hover:text-amber-300"
-          >
-            Also: SEC401 command cheatsheet →
-          </Link>
-        </div>
-
-        <p className="text-center text-sm mt-10 text-content-subtle">
-          Labs are from SANS Cyber Academy.
-        </p>
-
-        {/* Course notes: the other half of learning in public. */}
-        <div
-          id="appsec-notes"
-          className="mt-12 rounded-2xl border border-gray-200 dark:border-gray-700/70 bg-white dark:bg-gray-800/40 p-5 sm:p-6"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
-            <div className="flex items-start gap-3 sm:w-64 shrink-0">
-              <FontAwesomeIcon icon={faBookOpen} className="mt-1 text-amber-700 dark:text-amber-400" />
-              <div>
-                <h3 className="font-semibold text-content">AppSec Notes</h3>
-                <p className="text-sm text-content-subtle">
-                  Public notes from every security course I take, in my own words.
-                </p>
-              </div>
-            </div>
-            <ul className="flex flex-1 flex-wrap gap-3">
-              {activeNotes.map((repo) => (
-                <li key={repo.slug} className="flex items-center gap-2.5 min-w-0">
-                  <Image
-                    src={repo.logoUrl}
-                    alt={`${repo.name} badge`}
-                    width={36}
-                    height={36}
-                    className="shrink-0 w-9 h-9 rounded-md object-contain"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-content truncate">{repo.name}</p>
-                    <p className="text-xs text-content-subtle">{repo.cert}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+      <ul className="mt-6 divide-y divide-[var(--border)] border-y border-divider">
+        {visibleLabs.map((lab) => (
+          <li key={lab.id}>
             <Link
-              href="/notes"
-              className="inline-flex items-center gap-1.5 text-sm font-medium whitespace-nowrap text-amber-700 hover:text-amber-800 dark:text-amber-400/80 dark:hover:text-amber-300"
+              href={getLabPath(lab)}
+              className="group block py-4 text-content hover:text-content"
             >
-              Browse all notes
-              <FontAwesomeIcon icon={faArrowRight} className="text-xs" />
+              <span className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <span className="font-medium group-hover:text-accent">{lab.title}</span>
+                {lab.focus && <span className="text-sm text-content-subtle">{lab.focus}</span>}
+              </span>
+              <span className="mt-1 text-[0.9375rem] leading-relaxed text-content-muted line-clamp-3">
+                {lab.summary}
+              </span>
+              {lab.tools.length > 0 && (
+                <span className="mt-1.5 block text-sm text-content-subtle">
+                  {lab.tools.slice(0, 5).join(", ")}
+                </span>
+              )}
             </Link>
-          </div>
-        </div>
+          </li>
+        ))}
+      </ul>
+
+      <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem]">
+        {hasMoreLabs && (
+          <button
+            type="button"
+            onClick={() => setShowAllLabs((v) => !v)}
+            aria-expanded={showAllLabs}
+            className="font-medium text-content underline decoration-gray-400 underline-offset-[0.22em] hover:text-accent dark:decoration-gray-500"
+          >
+            {showAllLabs ? "Show fewer" : `Show all ${completedLabs.length}`}
+          </button>
+        )}
+        <Link href="/labs/cheatsheet" className="link">
+          SEC401 command cheatsheet
+        </Link>
+        <Link href="/labs/gcih-index" className="link">
+          GCIH exam index
+        </Link>
+      </p>
+
+      <div id="appsec-notes" className="mt-12 scroll-mt-24">
+        <h3 className="text-[0.9375rem] font-semibold text-content">AppSec notes</h3>
+        <p className="mt-1 text-[0.9375rem] leading-relaxed text-content-muted">
+          Public notes from every security course I take, in my own words.
+        </p>
+        <ul className="mt-4 space-y-3">
+          {activeNotes.map((repo) => (
+            <li key={repo.slug}>
+              <Link href={`/notes/${repo.repoName}`} className="group flex items-center gap-3 text-content hover:text-content">
+                <Image
+                  src={repo.logoUrl}
+                  alt=""
+                  width={32}
+                  height={32}
+                  className="h-8 w-8 shrink-0 rounded object-contain"
+                />
+                <span className="min-w-0">
+                  <span className="block text-[0.9375rem] font-medium group-hover:text-accent">{repo.name}</span>
+                  <span className="block text-sm text-content-subtle">{repo.cert}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Link href="/notes" className="link mt-4 inline-block text-[0.9375rem]">
+          Browse all notes
+        </Link>
       </div>
     </Section>
   );

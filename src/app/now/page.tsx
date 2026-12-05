@@ -3,12 +3,6 @@ import { buttonPrimary, buttonSecondary } from "../../components/ui/button";
 import { containerShell } from "../../components/ui/Section";
 import { certTimeline } from "../../data/learningPath";
 import Link from "next/link";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faShieldHalved,
-  faArrowRight,
-  faGithub,
-} from "../llm-audit/icons";
 
 export const metadata: Metadata = {
   title: "Now. What I'm working on",
@@ -35,112 +29,94 @@ export const metadata: Metadata = {
 };
 
 // Update this page when the facts change. The date below is the last edit.
-const LAST_UPDATED = "October 2026";
+const LAST_UPDATED = "December 2026";
 
 const WORKING_ON = [
-  "Passed GIAC GCIH (SEC504) in August 2026. The labs are published here: live PowerShell investigation, RITA beacon detection, Hayabusa log triage, and Nmap discovery.",
-  "PortSwigger BSCP prep. Web pentesting is a skill I keep sharp, not my identity.",
-  "Building llm-audit. Twelve OWASP LLM Top 10 rules shipped, more coming for the TS/JS ecosystem Semgrep's official AI pack does not cover.",
+  "Shipped ASI Index, a vulnerability index for the AI stack: 431 notices across 100 watched products, classified against the OWASP Agentic Top 10. Website live, iOS app in App Review.",
+  "Tuning llm-audit against real code. I ran v0.11 on 21 open-source TypeScript LLM apps: 193 matches, 135 confirmed. 40 of the 58 false positives came from one rule, streams outside a request handler.",
+  "Published the Gray Swan Arena write-up: how a live AI sales agent wrote a binding $1 offer, and what it means for teams shipping tool-using agents.",
+  "PortSwigger BSCP prep, exam in January 2027. Web pentesting is a skill I keep sharp, not my identity.",
   "Studying for AWS Security Specialty (SCS-C03, target Q1 2027). IAM least-privilege, CloudTrail detection, and Cognito hardening against enumeration.",
+  "Passed GIAC GCIH (SEC504) in August 2026. The labs are published here: live PowerShell investigation, RITA beacon detection, Hayabusa log triage, and Nmap discovery.",
 ];
 
 
+const sectionHeading = "text-[1.0625rem] font-semibold text-content";
+
 export default function NowPage() {
   return (
-    <div className="min-h-screen pt-20 sm:pt-24 pb-16 bg-surface">
-      <div className={containerShell("feature")}>
-        <p className="font-mono text-xs font-semibold uppercase tracking-widest mb-3 text-amber-700 dark:text-amber-400">
-          <FontAwesomeIcon icon={faShieldHalved} className="mr-2" />
-          Updated {LAST_UPDATED}
-        </p>
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold leading-tight tracking-tight mb-5 text-content">
+    <div className="min-h-screen bg-surface pb-24 pt-28 sm:pt-32">
+      <div className={containerShell("prose")}>
+        <h1 className="font-display text-4xl font-semibold tracking-tight text-content sm:text-5xl">
           Now
         </h1>
-        <p className="text-lg sm:text-xl leading-relaxed mb-12 text-gray-700 dark:text-gray-300">
+        <p className="mt-3 text-[0.9375rem] text-content-subtle">Updated {LAST_UPDATED}</p>
+        <p className="mt-6 text-lg leading-relaxed text-content-muted">
           What I&apos;m working on this month. Software engineer focused on
           application and AI/LLM security, in Charleston, SC, with 5+ years of
           building production software behind me.
         </p>
 
-        <section className="mb-12">
-          <h2 className="font-mono text-sm font-semibold uppercase tracking-wide mb-5 text-amber-700 dark:text-amber-400">
-            Working on
-          </h2>
-          <ul className="space-y-4">
+        <section className="mt-14 border-t border-divider pt-8">
+          <h2 className={sectionHeading}>Working on</h2>
+          <ul className="mt-4 space-y-4">
             {WORKING_ON.map((item, i) => (
               <li
                 key={i}
-                className="flex gap-3 text-base sm:text-lg leading-relaxed text-gray-700 dark:text-gray-300"
+                className="relative pl-5 text-base leading-relaxed text-content-muted sm:text-[1.0625rem]"
               >
-                <span
-                  aria-hidden
-                  className="mt-2 block h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500"
-                />
-                <span>{item}</span>
+                <span aria-hidden className="absolute left-0 top-[0.75em] h-px w-2.5 bg-gray-400" />
+                {item}
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="mb-12">
-          <h2 className="font-mono text-sm font-semibold uppercase tracking-wide mb-5 text-amber-700 dark:text-amber-400">
-            Certifications
-          </h2>
-          <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800">
-            <table className="w-full text-sm sm:text-base">
-              <tbody>
-                {certTimeline.map((c, i) => (
-                  <tr
-                    key={c.name}
-                    className={
-                      i % 2 === 0
-                        ? "bg-white dark:bg-gray-900/40"
-                        : "bg-gray-50 dark:bg-gray-900/20"
-                    }
+        <section className="mt-14 border-t border-divider pt-8">
+          <h2 className={sectionHeading}>Certifications</h2>
+          <table className="mt-4 w-full text-[0.9375rem]">
+            <thead className="sr-only">
+              <tr>
+                <th scope="col">Certification</th>
+                <th scope="col">Status</th>
+                <th scope="col">Date</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border)] border-y border-divider">
+              {certTimeline.map((c) => (
+                <tr key={c.name}>
+                  <td className="py-3 pr-4 text-content">{c.name}</td>
+                  <td
+                    className={`py-3 pr-4 whitespace-nowrap ${
+                      c.status === "Passed"
+                        ? "text-content"
+                        : c.status === "In progress"
+                        ? "text-accent"
+                        : "text-content-subtle"
+                    }`}
                   >
-                    <td className="px-4 py-3 text-gray-900 dark:text-gray-100">
-                      {c.name}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs">
-                      <span
-                        className={
-                          c.status === "Passed"
-                            ? "text-emerald-700 dark:text-emerald-400"
-                            : c.status === "In progress"
-                            ? "text-amber-700 dark:text-amber-400"
-                            : "text-gray-500 dark:text-gray-400"
-                        }
-                      >
-                        {c.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right text-content-subtle whitespace-nowrap">
-                      {c.date}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    {c.status}
+                  </td>
+                  <td className="tabular py-3 text-right whitespace-nowrap text-content-subtle">
+                    {c.date}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
 
-        <section className="mb-12">
-          <h2 className="font-mono text-sm font-semibold uppercase tracking-wide mb-4 text-amber-700 dark:text-amber-400">
-            Open to
-          </h2>
-          <p className="text-base sm:text-lg leading-relaxed text-gray-700 dark:text-gray-300">
+        <section className="mt-14 border-t border-divider pt-8">
+          <h2 className={sectionHeading}>Open to</h2>
+          <p className="mt-3 text-base leading-relaxed text-content-muted sm:text-[1.0625rem]">
             Senior Application Security, Senior Product Security, and AI Security roles.
-            Remote. I reply within 24 hours to recruiters and hiring managers.
+            Founding or first security engineer roles too. Remote. I reply within 24 hours to hiring managers, founders and recruiters.
           </p>
         </section>
 
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="https://llm-audit.luislozoya.com"
-            className={buttonPrimary}
-          >
+        <div className="mt-10 flex flex-wrap gap-3">
+          <Link href="https://llm-audit.luislozoya.com" className={buttonPrimary}>
             See llm-audit
-            <FontAwesomeIcon icon={faArrowRight} className="text-xs" />
           </Link>
           <a
             href="https://github.com/Javierlozo"
@@ -148,7 +124,6 @@ export default function NowPage() {
             rel="noreferrer noopener"
             className={buttonSecondary}
           >
-            <FontAwesomeIcon icon={faGithub} />
             GitHub
           </a>
         </div>

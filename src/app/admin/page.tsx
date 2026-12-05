@@ -340,7 +340,7 @@ export default function AdminDashboard() {
               ))}
             </div>
             <button
-              onClick={toggleTheme}
+              onClick={() => toggleTheme()}
               className={`p-2 rounded-lg transition-colors ${s.btnInactive}`}
               aria-label="Toggle theme"
             >

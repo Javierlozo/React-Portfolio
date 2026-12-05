@@ -1,8 +1,6 @@
 "use client";
 import React, { useEffect } from "react";
 import Image from "next/image";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTimes } from "@fortawesome/free-solid-svg-icons";
 
 interface ImageLightboxProps {
   src: string;
@@ -43,7 +41,9 @@ export default function ImageLightbox({ src, alt, caption, isOpen, onClose }: Im
         className="absolute top-4 right-4 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-white/80 hover:text-white transition-colors"
         aria-label="Close"
       >
-        <FontAwesomeIcon icon={faTimes} className="text-xl" />
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+          <path d="m3.5 3.5 9 9m0-9-9 9" />
+        </svg>
       </button>
       <div
         className="flex flex-col items-center max-w-[95vw] max-h-[95vh]"
@@ -57,7 +57,7 @@ export default function ImageLightbox({ src, alt, caption, isOpen, onClose }: Im
             alt={alt ?? "Zoomed image"}
             fill
             sizes="95vw"
-            className="object-contain rounded-lg"
+            className="object-contain"
           />
         </div>
         {caption && (

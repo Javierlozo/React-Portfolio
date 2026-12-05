@@ -5,6 +5,24 @@ export const alt = "Blog post on luislozoya.com";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+const INK = "#15171B";
+const MUTED = "#4E535C";
+const SUBTLE = "#6A6F79";
+const RULE = "#E2E4E7";
+const PAPER = "#FAFAFB";
+const ACCENT = "#2840B4";
+
+function formatDate(iso?: string) {
+  if (!iso) return "";
+  return new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+// Same paper, ink and title-block strip as the site-wide card in
+// src/app/opengraph-image.tsx, with the post in place of the name.
 export default async function BlogOGImage({
   params,
 }: {
@@ -14,7 +32,13 @@ export default async function BlogOGImage({
 
   const title = post?.title ?? "luislozoya.com";
   const description = post?.description ?? "";
-  const tags = post?.tags?.slice(0, 4) ?? [];
+  const tags = post?.tags?.slice(0, 3) ?? [];
+
+  const cells: { label: string; value: string }[] = [
+    { label: "Written by", value: "Luis Javier Lozoya" },
+    ...(post?.date ? [{ label: "Published", value: formatDate(post.date) }] : []),
+    ...(tags.length ? [{ label: "Topics", value: tags.join(", ") }] : []),
+  ];
 
   return new ImageResponse(
     (
@@ -24,132 +48,57 @@ export default async function BlogOGImage({
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          padding: "72px 88px",
-          background:
-            "linear-gradient(135deg, #0B1220 0%, #1a1f2e 50%, #0B1220 100%)",
+          justifyContent: "space-between",
+          padding: "72px 80px 64px",
+          background: PAPER,
           fontFamily: "sans-serif",
-          position: "relative",
         }}
       >
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: "8px",
-            background: "linear-gradient(90deg, #f59e0b 0%, #d97706 100%)",
-          }}
-        />
-
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "12px",
-            fontSize: 18,
-            fontWeight: 600,
-            color: "#fbbf24",
-            letterSpacing: "3px",
-            textTransform: "uppercase",
-            marginTop: "8px",
-          }}
-        >
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ fontSize: 24, color: MUTED }}>Writing</div>
           <div
             style={{
-              width: "8px",
-              height: "8px",
-              borderRadius: "50%",
-              background: "#fbbf24",
-            }}
-          />
-          Writing · luislozoya.com
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "24px",
-            marginTop: "40px",
-            flex: 1,
-          }}
-        >
-          <div
-            style={{
-              fontSize: title.length > 60 ? 52 : 64,
+              marginTop: 18,
+              fontSize: title.length > 60 ? 54 : 66,
               fontWeight: 700,
-              color: "#f8fafc",
-              lineHeight: 1.1,
-              letterSpacing: "-0.02em",
+              color: INK,
+              letterSpacing: "-2px",
+              lineHeight: 1.08,
             }}
           >
             {title}
           </div>
-
           {description && (
-            <div
-              style={{
-                fontSize: 26,
-                color: "#94a3b8",
-                lineHeight: 1.4,
-                maxWidth: "1000px",
-              }}
-            >
-              {description.length > 180
-                ? description.slice(0, 178) + "..."
-                : description}
-            </div>
-          )}
-
-          {tags.length > 0 && (
-            <div
-              style={{
-                display: "flex",
-                gap: "10px",
-                marginTop: "16px",
-                flexWrap: "wrap",
-              }}
-            >
-              {tags.map((tag) => (
-                <div
-                  key={tag}
-                  style={{
-                    fontSize: 18,
-                    color: "#fbbf24",
-                    padding: "8px 18px",
-                    borderRadius: "999px",
-                    border: "1px solid rgba(251, 191, 36, 0.4)",
-                    background: "rgba(251, 191, 36, 0.08)",
-                  }}
-                >
-                  {tag}
-                </div>
-              ))}
+            <div style={{ marginTop: 24, fontSize: 26, color: MUTED, lineHeight: 1.4, maxWidth: 1000 }}>
+              {description.length > 150 ? description.slice(0, 148) + "..." : description}
             </div>
           )}
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-end",
-            color: "#475569",
-            fontSize: 18,
-          }}
-        >
-          <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-            <div style={{ color: "#cbd5e1", fontWeight: 600 }}>
-              Luis Javier Lozoya
+        <div style={{ display: "flex", border: `2px solid ${INK}` }}>
+          {cells.map((c, i) => (
+            <div
+              key={c.label}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                flex: 1,
+                padding: "16px 22px",
+                borderLeft: i === 0 ? "none" : `1px solid ${RULE}`,
+              }}
+            >
+              <div style={{ fontSize: 16, color: SUBTLE }}>{c.label}</div>
+              <div style={{ marginTop: 6, fontSize: 21, color: INK }}>{c.value}</div>
             </div>
-            <div>Software Engineer · AppSec · AI/LLM Security</div>
-          </div>
+          ))}
           <div
             style={{
-              fontFamily: "monospace",
-              color: "#fbbf24",
-              fontSize: 16,
+              display: "flex",
+              alignItems: "flex-end",
+              padding: "16px 22px",
+              borderLeft: `1px solid ${RULE}`,
+              fontSize: 19,
+              color: ACCENT,
             }}
           >
             luislozoya.com/blog

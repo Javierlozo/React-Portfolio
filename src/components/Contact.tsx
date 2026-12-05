@@ -1,9 +1,10 @@
 "use client";
-import React, { useState, useRef, useEffect } from "react";
-import { containerShell } from "./ui/Section";
-import { headerWrapClass, headingRuleClass, ledeClass } from "./ui/SectionHeading";
-import Section from "./ui/Section";
+import React, { useState } from "react";
 import emailjs from "emailjs-com";
+import Section from "./ui/Section";
+import CopyButton from "./ui/CopyButton";
+import { buttonPrimary } from "./ui/button";
+import { PROFILE } from "../data/profile";
 
 interface FormData {
   from_name: string;
@@ -11,31 +12,12 @@ interface FormData {
   message: string;
 }
 
-function useReveal<T extends HTMLElement = HTMLDivElement>(threshold = 0.15) {
-  const ref = useRef<T>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVisible(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setVisible(true); observer.disconnect(); } },
-      { threshold, rootMargin: "0px 0px -60px 0px" }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-  return { ref, visible };
-}
-
 const inputField =
-  "w-full p-3 sm:p-4 text-base border-b transition-colors disabled:opacity-50 bg-transparent min-h-[44px] border-gray-200 text-gray-900 placeholder-gray-500 focus:outline-none focus:border-gray-900 dark:border-gray-700 dark:text-white dark:placeholder-gray-400 dark:focus:border-white";
+  "mt-1.5 w-full rounded-lg border border-gray-300 bg-surface-elevated px-4 py-2.5 text-[0.9375rem] text-content placeholder:text-gray-400 focus:border-gray-900 focus:outline-none disabled:opacity-50 dark:border-gray-700 dark:focus:border-gray-300";
+
+const labelClass = "text-[0.9375rem] font-medium text-content";
 
 export default function Contact() {
-  const { ref: formRef, visible: formVisible } = useReveal<HTMLFormElement>(0.1);
   const [formData, setFormData] = useState<FormData>({
     from_name: "",
     reply_to: "",
@@ -71,14 +53,14 @@ export default function Contact() {
       setLastSubmitTime(Date.now());
       setSubmitStatus({
         type: "success",
-        message: "Message sent successfully!",
+        message: "Message sent. I will reply within 24 hours.",
       });
       setFormData({ from_name: "", reply_to: "", message: "" });
     } catch (error) {
       console.error("Error sending email:", error);
       setSubmitStatus({
         type: "error",
-        message: "Failed to send message. Please try again.",
+        message: `Message not sent. Email ${PROFILE.email} directly instead.`,
       });
     } finally {
       setIsSubmitting(false);
@@ -86,111 +68,98 @@ export default function Contact() {
   };
 
   return (
-    <Section
-      id="contact"
-      container={false}>
-      <div className={containerShell("prose")}>
-        <div className={headerWrapClass}>
-          <h2 className={`${headingRuleClass} mb-6 sm:mb-8`}>Contact</h2>
-          <p className={ledeClass}>
-            Hiring for AppSec or AI Security? Let&apos;s talk. Reach out via the form below or connect on{" "}
-            <a
-              href="https://www.linkedin.com/in/luisjlozoya"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition-colors font-light text-content hover:text-gray-600 dark:hover:text-gray-300"
-            >
-              LinkedIn
-            </a>
-          </p>
-          <p className="mt-4 text-base sm:text-lg max-w-3xl mx-auto text-content-muted">
-            <a
-              href="mailto:luis.lozoya.tech@gmail.com"
-              className="font-normal text-content hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
-            >
-              luis.lozoya.tech@gmail.com
-            </a>
-            . I reply within 24 hours to recruiters and hiring managers.
-          </p>
+    <Section id="contact" title="Contact" note="Replies within 24 hours">
+      <p className="text-lg leading-relaxed text-content">
+        Hiring for AppSec or AI Security, or need your first security
+        engineer? Email is fastest. I reply within 24 hours to hiring
+        managers, founders and recruiters.
+      </p>
+
+      <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <a
+          href={`mailto:${PROFILE.email}`}
+          className="font-display text-xl font-semibold tracking-tight text-content underline decoration-gray-400 underline-offset-[0.2em] hover:text-accent hover:decoration-current dark:decoration-gray-500 sm:text-2xl"
+        >
+          {PROFILE.email}
+        </a>
+        <CopyButton
+          value={PROFILE.email}
+          label="Copy email address"
+          className="inline-flex h-8 items-center gap-1.5 rounded px-1.5 text-sm text-content-subtle hover:bg-gray-100 hover:text-content dark:hover:bg-gray-800"
+        >
+          Copy
+        </CopyButton>
+      </div>
+      <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[0.9375rem]">
+        <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="link">LinkedIn</a>
+        <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="link">GitHub</a>
+        <a href={PROFILE.resume} target="_blank" rel="noopener" className="link">Resume (PDF)</a>
+      </p>
+
+      <form onSubmit={handleSubmit} className="mt-12 space-y-5 border-t border-divider pt-8">
+        <p className="text-[0.9375rem] text-content-muted">Or send a message from here.</p>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="from_name" className={labelClass}>Name</label>
+            <input
+              id="from_name"
+              type="text"
+              name="from_name"
+              autoComplete="name"
+              value={formData.from_name}
+              onChange={(e) => setFormData({ ...formData, from_name: e.target.value })}
+              required
+              disabled={isSubmitting}
+              className={inputField}
+            />
+          </div>
+          <div>
+            <label htmlFor="reply_to" className={labelClass}>Email</label>
+            <input
+              id="reply_to"
+              type="email"
+              name="reply_to"
+              autoComplete="email"
+              value={formData.reply_to}
+              onChange={(e) => setFormData({ ...formData, reply_to: e.target.value })}
+              required
+              disabled={isSubmitting}
+              className={inputField}
+            />
+          </div>
+        </div>
+        <div>
+          <label htmlFor="message" className={labelClass}>Message</label>
+          <textarea
+            id="message"
+            name="message"
+            value={formData.message}
+            onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+            required
+            disabled={isSubmitting}
+            rows={5}
+            className={`${inputField} resize-y`}
+          />
         </div>
 
-        <form
-          ref={formRef}
-          className="max-w-2xl mx-auto space-y-5 sm:space-y-6 md:space-y-8 transition-all duration-700 ease-out"
-          onSubmit={handleSubmit}
-          style={{
-            opacity: formVisible ? 1 : 0,
-            transform: formVisible ? "translateY(0)" : "translateY(32px)",
-          }}
-        >
-          <div className="space-y-4 sm:space-y-5 md:space-y-6">
-            <div>
-              <label htmlFor="from_name" className="sr-only">Your Name</label>
-              <input
-                id="from_name"
-                type="text"
-                name="from_name"
-                placeholder="Your Name"
-                value={formData.from_name}
-                onChange={(e) => setFormData({ ...formData, from_name: e.target.value })}
-                required
-                disabled={isSubmitting}
-                className={inputField}
-              />
-            </div>
-            <div>
-              <label htmlFor="reply_to" className="sr-only">Your Email</label>
-              <input
-                id="reply_to"
-                type="email"
-                name="reply_to"
-                placeholder="Your Email"
-                value={formData.reply_to}
-                onChange={(e) => setFormData({ ...formData, reply_to: e.target.value })}
-                required
-                disabled={isSubmitting}
-                className={inputField}
-              />
-            </div>
-            <div>
-              <label htmlFor="message" className="sr-only">Your Message</label>
-              <textarea
-                id="message"
-                name="message"
-                placeholder="Your Message"
-                value={formData.message}
-                onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                required
-                disabled={isSubmitting}
-                rows={4}
-                className={`${inputField} resize-none min-h-[96px] sm:min-h-[120px]`}
-              ></textarea>
-            </div>
-          </div>
-
-          {submitStatus.message && (
-            <div
-              role="status"
-              aria-live="polite"
-              className={`text-center p-4 rounded-lg border ${
-                submitStatus.type === "success"
-                  ? "bg-green-50 text-green-600 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-500/20"
-                  : "bg-red-50 text-red-600 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-500/20"
-              }`}
-            >
-              {submitStatus.message}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full py-3 sm:py-4 px-6 sm:px-8 text-xs sm:text-sm font-light tracking-widest uppercase border transition-colors duration-300 disabled:opacity-50 border-gray-300 text-content-muted hover:border-gray-900 hover:text-gray-900 dark:border-gray-600 dark:hover:border-white dark:hover:text-white"
+        {submitStatus.message && (
+          <p
+            role="status"
+            aria-live="polite"
+            className={`text-[0.9375rem] ${
+              submitStatus.type === "success"
+                ? "text-green-700 dark:text-green-400"
+                : "text-red-700 dark:text-red-400"
+            }`}
           >
-            {isSubmitting ? "Sending..." : "Send Message"}
-          </button>
-        </form>
-      </div>
+            {submitStatus.message}
+          </p>
+        )}
+
+        <button type="submit" disabled={isSubmitting} className={`${buttonPrimary} disabled:opacity-50`}>
+          {isSubmitting ? "Sending" : "Send message"}
+        </button>
+      </form>
     </Section>
   );
 }

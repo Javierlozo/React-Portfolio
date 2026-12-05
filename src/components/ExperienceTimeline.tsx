@@ -1,16 +1,7 @@
-"use client";
-import React, { useState, useEffect, useRef } from "react";
-import SectionHeading from "./ui/SectionHeading";
-import Section, { containerShell } from "./ui/Section";
-import Image, { StaticImageData } from "next/image";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faMapMarkerAlt, faCalendarAlt, faExternalLinkAlt, faBuilding, faGlobe, faChevronDown, faChevronUp, faBolt } from "@fortawesome/free-solid-svg-icons";
+import React from "react";
+import Section from "./ui/Section";
+import { StaticImageData } from "next/image";
 import { experienceNarratives } from "../data/ai-context";
-
-// Import company logos
-import querriLogo from "@/src/assets/pictures/querri.png";
-import interloopLogo from "@/src/assets/pictures/interloop.jpeg";
-import gdnaLogo from "@/src/assets/pictures/gdna.ico";
 
 interface Experience {
   id: number;
@@ -27,372 +18,135 @@ interface Experience {
   industry?: string;
 }
 
+const experiences: Experience[] = [
+  {
+    id: 2,
+    company: "GDNA",
+    position: "Security Focused Software Engineer (Contract)",
+    location: "Mount Pleasant, SC",
+    duration: "Mar 2024 to Present",
+    description: "Security review, auth, and IAM for serverless client apps on AWS. Joined translating Figma designs into React/Next.js. Now owns architecture, API design, and database design.",
+    achievements: [
+      "Security review and dependency analysis on hybrid AWS and MongoDB architectures, surfacing exposure paths before deployment",
+      "Cognito auth flows with session management, input validation, and security headers across production apps",
+      "Least-privilege IAM across 15+ AWS resources (Lambda, S3, API Gateway, RDS): a scoped role per function, Secrets Manager for credentials, S3 bucket policies",
+      "SOC 2 Type 1 readiness: collected control evidence across AWS infrastructure, reviewed configurations, contributed to security policy docs",
+      "Architecture, API, and database design for client apps, demoed to clients weekly"
+    ],
+    technologies: ["AWS API Gateway", "Lambda", "S3", "RDS", "Cognito", "IAM", "Secrets Manager", "Amplify", "React", "TypeScript", "Next.js", "PostgreSQL", "MongoDB"],
+    companyUrl: "https://gdna.io/",
+    current: true,
+    industry: "AWS & Cloud Solutions"
+  },
+  {
+    id: 3,
+    company: "Querri",
+    position: "Software Engineer (Contract)",
+    location: "Mount Pleasant, SC",
+    duration: "Aug 2023 to Mar 2024",
+    description: "Auth and access control for a Svelte product app, plus Querri's HubSpot marketing site.",
+    achievements: [
+      "FusionAuth authentication with secure session handling, role-based access control, and audit logging for a Svelte product app",
+      "Hardened front-end and embedded code paths against XSS, CSRF, and IDOR during feature development",
+      "Built and maintained custom HubSpot CMS modules and templates for the marketing site"
+    ],
+    technologies: ["Svelte", "HubSpot CMS", "HTML", "CSS", "JavaScript", "FusionAuth", "AWS"],
+    companyUrl: "https://querri.com/",
+    current: false,
+    industry: "Data Analytics & Business Intelligence"
+  },
+  {
+    id: 5,
+    company: "Interloop",
+    position: "Software Engineer I → II",
+    location: "Charleston, SC",
+    duration: "Jul 2021 to Jun 2023",
+    description: "First engineering role after JRS Coding School bootcamp. Promoted from Software Engineer I to II. Full-stack development on Angular/NestJs with Azure cloud services.",
+    achievements: [
+      "Led Angular, NestJs, and MongoDB projects with authentication, authorization, and input validation designed into the APIs",
+      "Built custom Chrome extensions integrated with CRM tools using RESTful APIs and OAuth 2.0",
+      "Created Azure Functions with various triggers, reducing infrastructure costs for client workloads",
+      "Mentored junior engineers through security-aware code reviews and pair programming"
+    ],
+    technologies: ["Angular", "NestJs", "MongoDB", "Azure Cosmos DB", "Azure Functions", "TypeScript", "Node.js", "REST APIs", "OAuth2.0"],
+    companyUrl: "https://www.interloopdata.com/",
+    current: false,
+    industry: "Data Analytics & Business Intelligence"
+  }
+];
+
 export default function ExperienceTimeline() {
-  const [visibleCards, setVisibleCards] = useState<Set<number>>(new Set());
-  const [lineProgress, setLineProgress] = useState(0);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const [expandedNarratives, setExpandedNarratives] = useState<Set<number>>(new Set());
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  const toggleNarrative = (id: number) => {
-    setExpandedNarratives((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-  const timelineRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setPrefersReducedMotion(mediaQuery.matches);
-    const handleChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
-  }, []);
-
-  useEffect(() => {
-    const observerOptions = {
-      root: null,
-      rootMargin: '-10% 0px -10% 0px',
-      threshold: 0.2
-    };
-
-    const observerCallback = (entries: IntersectionObserverEntry[]) => {
-      entries.forEach((entry) => {
-        const index = parseInt(entry.target.getAttribute('data-index') || '0');
-        if (entry.isIntersecting) {
-          setVisibleCards((prev) => new Set(prev).add(index));
-        }
-      });
-    };
-
-    const observer = new IntersectionObserver(observerCallback, observerOptions);
-    cardRefs.current.forEach((ref) => {
-      if (ref) observer.observe(ref);
-    });
-
-    // Timeline line progress animation (skip if reduced motion)
-    const updateLineProgress = () => {
-      if (prefersReducedMotion || !timelineRef.current) {
-        setLineProgress(1); // Show full line immediately
-        return;
-      }
-      const timelineRect = timelineRef.current.getBoundingClientRect();
-      const scrollTop = window.scrollY;
-      const timelineTop = timelineRect.top + scrollTop;
-      const timelineHeight = timelineRect.height;
-      const viewportHeight = window.innerHeight;
-      
-      const scrollProgress = Math.max(0, Math.min(1, 
-        (scrollTop + viewportHeight - timelineTop) / timelineHeight
-      ));
-      setLineProgress(scrollProgress);
-    };
-
-    window.addEventListener('scroll', updateLineProgress, { passive: true });
-    updateLineProgress();
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('scroll', updateLineProgress);
-    };
-  }, [prefersReducedMotion]);
-
-  const experiences: Experience[] = [
-    {
-      id: 2,
-      company: "GDNA",
-      position: "Security Focused Software Engineer (Contract)",
-      location: "Mount Pleasant, SC",
-      duration: "Mar 2024 to Present",
-      description: "Security review, auth, and IAM for serverless client apps on AWS. Joined translating Figma designs into React/Next.js. Now owns architecture, API design, and database design.",
-      achievements: [
-        "Security review and dependency analysis on hybrid AWS and MongoDB architectures, surfacing exposure paths before deployment",
-        "Cognito auth flows with session management, input validation, and security headers across production apps",
-        "Least-privilege IAM across 15+ AWS resources (Lambda, S3, API Gateway, RDS): a scoped role per function, Secrets Manager for credentials, S3 bucket policies",
-        "SOC 2 Type 1 readiness: collected control evidence across AWS infrastructure, reviewed configurations, contributed to security policy docs",
-        "Architecture, API, and database design for client apps, demoed to clients weekly"
-      ],
-      technologies: ["AWS API Gateway", "Lambda", "S3", "RDS", "Cognito", "IAM", "Secrets Manager", "Amplify", "React", "TypeScript", "Next.js", "PostgreSQL", "MongoDB"],
-      companyUrl: "https://gdna.io/",
-      current: true,
-      logo: gdnaLogo,
-      industry: "AWS & Cloud Solutions"
-    },
-    {
-      id: 3,
-      company: "Querri",
-      position: "Software Engineer (Contract)",
-      location: "Mount Pleasant, SC",
-      duration: "Aug 2023 to Mar 2024",
-      description: "Auth and access control for a Svelte product app, plus Querri's HubSpot marketing site.",
-      achievements: [
-        "FusionAuth authentication with secure session handling, role-based access control, and audit logging for a Svelte product app",
-        "Hardened front-end and embedded code paths against XSS, CSRF, and IDOR during feature development",
-        "Built and maintained custom HubSpot CMS modules and templates for the marketing site"
-      ],
-      technologies: ["Svelte", "HubSpot CMS", "HTML", "CSS", "JavaScript", "FusionAuth", "AWS"],
-      companyUrl: "https://querri.com/",
-      current: false,
-      logo: querriLogo,
-      industry: "Data Analytics & Business Intelligence"
-    },
-    {
-      id: 5,
-      company: "Interloop",
-      position: "Software Engineer I → II",
-      location: "Charleston, SC",
-      duration: "Jul 2021 to Jun 2023",
-      description: "First engineering role after JRS Coding School bootcamp. Promoted from Software Engineer I to II. Full-stack development on Angular/NestJs with Azure cloud services.",
-      achievements: [
-        "Led Angular, NestJs, and MongoDB projects with authentication, authorization, and input validation designed into the APIs",
-        "Built custom Chrome extensions integrated with CRM tools using RESTful APIs and OAuth 2.0",
-        "Created Azure Functions with various triggers, reducing infrastructure costs for client workloads",
-        "Mentored junior engineers through security-aware code reviews and pair programming"
-      ],
-      technologies: ["Angular", "NestJs", "MongoDB", "Azure Cosmos DB", "Azure Functions", "TypeScript", "Node.js", "REST APIs", "OAuth2.0"],
-      companyUrl: "https://www.interloopdata.com/",
-      current: false,
-      logo: interloopLogo,
-      industry: "Data Analytics & Business Intelligence"
-    }
-  ];
-
   return (
-    <Section id="experience" tone="alt" container={false} className="w-full">
-      <div className={containerShell("grid")}>
-        <SectionHeading title="Experience" className="relative z-10">
-          5+ years across startups, agencies, and independent consulting
-        </SectionHeading>
-
-        <div className="relative" ref={timelineRef}>
-          <div className="absolute left-2 sm:left-6 md:left-8 top-0 bottom-0 w-0.5 block bg-gray-300 dark:bg-gray-700">
-            <div
-              className="absolute top-0 left-0 w-full transition-all duration-300 bg-green-700 dark:bg-green-500"
-              style={{ height: `${lineProgress * 100}%` }}
-            />
-          </div>
-
-          {/* Experience Items */}
-          <div className="space-y-8 sm:space-y-10 md:space-y-12">
-            {experiences.map((exp, index) => (
-              <div 
-                key={exp.id} 
-                ref={(el) => { cardRefs.current[index] = el; }}
-                data-index={index}
-                className={`relative flex items-start transition-all ease-out ${
-                  prefersReducedMotion ? 'duration-0' : 'duration-500 sm:duration-700'
-                } ${
-                  visibleCards.has(index)
-                    ? 'opacity-100 translate-x-0'
-                    : 'opacity-0 translate-x-4 sm:translate-x-8'
-                }`}
-                style={{ 
-                  transitionDelay: prefersReducedMotion || !visibleCards.has(index) ? '0ms' : `${index * 100}ms`
-                }}
-              >
-                <div className="absolute -left-2 sm:-left-2 top-6 font-mono text-xs font-medium tabular-nums tracking-widest hidden sm:block text-gray-500 dark:text-gray-300">
-                  {exp.duration.includes(' to ')
-                    ? exp.duration.split(' to ')[0].split(' ').pop()
-                    : exp.duration.split(' ')[0]
-                  }
-                </div>
-
-                <div className={`absolute left-2 sm:left-5 md:left-6 w-3 h-3 sm:w-4 sm:h-4 rounded-full border-2 sm:border-4 hidden sm:block ${
-                  exp.current
-                    ? 'bg-green-700 border-green-700 dark:bg-green-500 dark:border-green-500'
-                    : 'bg-white border-gray-400 dark:bg-gray-800 dark:border-gray-600'
-                }`}></div>
-
-                <div className="ml-0 sm:ml-14 md:ml-16 p-3 sm:p-5 md:p-8 rounded-2xl shadow-lg transition-shadow duration-300 hover:shadow-xl w-full max-w-5xl bg-surface-card">
-                  {/* Header */}
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
-                    <div className="flex items-start gap-4">
-                      {/* Company Logo */}
-                      <div className="flex-shrink-0">
-                        {exp.logo ? (
-                          <div className="w-12 h-12 sm:w-16 sm:h-16 relative">
-                            <Image
-                              src={exp.logo}
-                              alt={`${exp.company} company logo`}
-                              fill
-                              className="object-contain rounded-lg"
-                            />
-                          </div>
-                        ) : (
-                          <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg flex items-center justify-center bg-gray-200 dark:bg-gray-700">
-                            <FontAwesomeIcon
-                              icon={faBuilding}
-                              className="text-2xl text-content-muted"
-                            />
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="flex-1">
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 mb-2">
-                          <h3 className="text-lg sm:text-xl md:text-2xl font-light text-content">
-                            {exp.position}
-                          </h3>
-                          {exp.current && (
-                            <span className="bg-green-500 text-white px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium w-fit">
-                              Current
-                            </span>
-                          )}
-                        </div>
-                        
-                        <div className="flex items-center gap-4 text-base sm:text-lg mb-2">
-                          {exp.companyUrl ? (
-                            <a
-                              href={exp.companyUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="font-semibold hover:underline text-blue-600 dark:text-blue-400"
-                            >
-                              {exp.company}
-                              <FontAwesomeIcon icon={faExternalLinkAlt} className="ml-1 text-sm" />
-                            </a>
-                          ) : (
-                            <span className="font-semibold text-gray-700 dark:text-gray-300">
-                              {exp.company}
-                            </span>
-                          )}
-                        </div>
-
-                        {exp.industry && (
-                          <div className="flex items-center gap-2">
-                            <FontAwesomeIcon
-                              icon={faGlobe}
-                              className="text-sm text-gray-400 dark:text-gray-300"
-                            />
-                            <span className="text-sm text-gray-500 dark:text-gray-300">
-                              {exp.industry}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="text-xs sm:text-sm mt-2 md:mt-0 text-gray-500 dark:text-gray-300">
-                      <div className="flex items-center gap-2 mb-1">
-                        <FontAwesomeIcon icon={faCalendarAlt} />
-                        <span>{exp.duration}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <FontAwesomeIcon icon={faMapMarkerAlt} />
-                        <span>{exp.location}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <p className="text-sm sm:text-base md:text-lg mb-6 leading-relaxed text-content-muted">
-                    {exp.description}
-                  </p>
-
-                  <div className="mb-6">
-                    <h4 className="text-base sm:text-lg font-light mb-3 text-content">
-                      Key Achievements:
-                    </h4>
-                    <ul className="space-y-2">
-                      {exp.achievements.map((achievement, idx) => (
-                        <li key={idx} className="flex items-start gap-2 sm:gap-3 text-content-muted">
-                          <div className="w-2 h-2 rounded-full mt-2 flex-shrink-0 bg-green-700 dark:bg-green-400"></div>
-                          <span className="text-xs sm:text-sm">{achievement}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div>
-                    <h4 className="text-base sm:text-lg font-light mb-3 text-content">
-                      Technologies Used:
-                    </h4>
-                    <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                      {exp.technologies.map((tech) => (
-                        <span
-                          key={tech}
-                          className="px-2 sm:px-3 py-1 text-xs sm:text-sm font-medium rounded-full bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* View AI Context */}
-                  {experienceNarratives[exp.id] && (
-                    <div className="mt-6">
-                      <button
-                        onClick={() => toggleNarrative(exp.id)}
-                        className="flex items-center gap-1.5 text-xs font-semibold transition-colors text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
-                      >
-                        <FontAwesomeIcon icon={faBolt} className="w-3.5 h-3.5" />
-                        {expandedNarratives.has(exp.id) ? "Hide" : "View"} AI Context
-                        <FontAwesomeIcon
-                          icon={expandedNarratives.has(exp.id) ? faChevronUp : faChevronDown}
-                          className="w-3 h-3"
-                        />
-                      </button>
-
-                      {expandedNarratives.has(exp.id) && (() => {
-                        const narrative = experienceNarratives[exp.id];
-                        return (
-                          <div className="mt-4 pt-4 border-t space-y-4 border-divider">
-                            <div>
-                              <h5 className="font-mono text-xs font-semibold uppercase tracking-wider mb-1.5 text-gray-500 dark:text-gray-300">
-                                The Situation
-                              </h5>
-                              <p className="text-sm leading-relaxed text-content-muted">
-                                {narrative.situation}
-                              </p>
-                            </div>
-                            <div>
-                              <h5 className="font-mono text-xs font-semibold uppercase tracking-wider mb-1.5 text-gray-500 dark:text-gray-300">
-                                What I Did
-                              </h5>
-                              <ul className="space-y-1.5">
-                                {narrative.actions.map((action, ai) => (
-                                  <li key={ai} className="text-sm leading-relaxed flex gap-2 text-content-muted">
-                                    <span className="mt-1 shrink-0 text-blue-500 dark:text-blue-400">&#8226;</span>
-                                    {action}
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                            <div>
-                              <h5 className="font-mono text-xs font-semibold uppercase tracking-wider mb-1.5 text-gray-500 dark:text-gray-300">
-                                Results
-                              </h5>
-                              <ul className="space-y-1.5">
-                                {narrative.results.map((result, ri) => (
-                                  <li key={ri} className="text-sm leading-relaxed flex gap-2 text-content-muted">
-                                    <span className="text-emerald-500 mt-1 shrink-0">&#10003;</span>
-                                    {result}
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                            <div>
-                              <h5 className="font-mono text-xs font-semibold uppercase tracking-wider mb-1.5 text-gray-500 dark:text-gray-300">
-                                Lessons Learned
-                              </h5>
-                              <p className="text-sm leading-relaxed italic text-content-muted">
-                                &quot;{narrative.lessonsLearned}&quot;
-                              </p>
-                            </div>
-                          </div>
-                        );
-                      })()}
-                    </div>
+    <Section id="experience" title="Experience" note="5+ years, startups, agencies and contract work">
+      <ol className="divide-y divide-[var(--border)]">
+        {experiences.map((exp) => {
+          const narrative = experienceNarratives[exp.id];
+          return (
+            <li key={exp.id} className="py-8 first:pt-1">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                <h3 className="text-[1.0625rem] font-semibold text-content">
+                  {exp.companyUrl ? (
+                    <a href={exp.companyUrl} target="_blank" rel="noopener noreferrer" className="text-content hover:text-accent">
+                      {exp.company}
+                    </a>
+                  ) : (
+                    exp.company
                   )}
-                </div>
+                </h3>
+                <p className="tabular text-[0.9375rem] text-content-subtle">{exp.duration}</p>
               </div>
-            ))}
-          </div>
-        </div>
-      </div>
+              <p className="mt-0.5 text-[0.9375rem] text-content-muted">
+                {exp.position}, {exp.location}
+              </p>
+              <p className="mt-4 leading-relaxed text-content">{exp.description}</p>
+              <ul className="mt-4 space-y-2">
+                {exp.achievements.map((a) => (
+                  <li key={a} className="relative pl-5 text-[0.9375rem] leading-relaxed text-content-muted">
+                    <span aria-hidden className="absolute left-0 top-[0.7em] h-px w-2.5 bg-gray-400" />
+                    {a}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-sm leading-relaxed text-content-subtle">
+                {exp.technologies.join(", ")}
+              </p>
+
+              {narrative && (
+                <details className="group mt-4">
+                  <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-[0.9375rem] text-content-subtle hover:text-content [&::-webkit-details-marker]:hidden">
+                    <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden className="transition-transform group-open:rotate-90" fill="currentColor">
+                      <path d="M4 2l4 4-4 4z" />
+                    </svg>
+                    The longer story
+                  </summary>
+                  <div className="mt-4 space-y-4 border-l border-divider pl-5 text-[0.9375rem] leading-relaxed">
+                    <div>
+                      <h4 className="font-medium text-content">The situation</h4>
+                      <p className="mt-1 text-content-muted">{narrative.situation}</p>
+                    </div>
+                    <div>
+                      <h4 className="font-medium text-content">What I did</h4>
+                      <ul className="mt-1 list-disc space-y-1 pl-5 text-content-muted marker:text-gray-400">
+                        {narrative.actions.map((x) => <li key={x}>{x}</li>)}
+                      </ul>
+                    </div>
+                    <div>
+                      <h4 className="font-medium text-content">Results</h4>
+                      <ul className="mt-1 list-disc space-y-1 pl-5 text-content-muted marker:text-gray-400">
+                        {narrative.results.map((x) => <li key={x}>{x}</li>)}
+                      </ul>
+                    </div>
+                    <div>
+                      <h4 className="font-medium text-content">What I took from it</h4>
+                      <p className="mt-1 text-content-muted">{narrative.lessonsLearned}</p>
+                    </div>
+                  </div>
+                </details>
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </Section>
   );
 }

@@ -113,68 +113,71 @@ export default function PrintableCheatsheet({
         }
       `}</style>
 
-      <div className="cheat-root min-h-screen pt-24 pb-8 px-4 sm:px-6 bg-surface">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex items-start justify-between mb-4 no-print">
+      <div className="cheat-root min-h-screen bg-surface pb-16 pt-28 sm:pt-32">
+        <div className="mx-auto w-full max-w-[68rem] px-5 sm:px-8">
+          <div className="no-print mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-content">
+              <h1 className="font-display text-3xl font-semibold tracking-tight text-content sm:text-5xl">
                 {title}
               </h1>
-              <p className="text-sm mt-1 text-content-subtle">
+              <p className="tabular mt-3 max-w-[40rem] text-[0.9375rem] leading-relaxed text-content-muted">
                 {subtitle ?? `${filteredTotal} commands across ${filtered.length} tool groups. Print landscape, 8.5pt. Drill each section until automatic.`}
               </p>
             </div>
             <button
               onClick={downloadPdf}
               disabled={busy}
-              className="px-4 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-60 disabled:cursor-wait bg-amber-100 text-amber-800 hover:bg-amber-200 dark:bg-amber-500/20 dark:text-amber-400 dark:hover:bg-amber-500/30"
+              type="button"
+              className="inline-flex h-10 items-center rounded-md border border-gray-900 bg-gray-900 px-4 text-[0.9375rem] font-medium text-white transition-colors hover:bg-gray-700 disabled:cursor-wait disabled:opacity-60 dark:border-gray-50 dark:bg-gray-50 dark:text-gray-900 dark:hover:bg-white"
             >
               {busy ? "Generating PDF…" : "Download PDF"}
             </button>
           </div>
 
-          <div className="mb-6 no-print">
+          <div className="no-print mb-8">
+            <label htmlFor="cheat-search" className="sr-only">Search the cheatsheet</label>
             <input
-              type="text"
-              placeholder="Search command, flag, purpose..."
+              id="cheat-search"
+              type="search"
+              placeholder="Search command, flag or purpose"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full max-w-sm px-3 py-2 rounded-lg text-sm border outline-none transition-colors bg-surface-card border-gray-300 text-content placeholder-gray-400 focus:border-amber-400 dark:border-gray-700 dark:placeholder-gray-500 dark:focus:border-amber-500/50"
+              className="w-full max-w-sm rounded-lg border border-gray-300 bg-surface-elevated px-4 py-2.5 text-[0.9375rem] text-content outline-none transition-colors placeholder:text-gray-400 focus:border-gray-900 dark:border-gray-700 dark:focus:border-gray-300"
             />
           </div>
 
           <div ref={contentRef}>
           {filtered.map((section) => (
             <section key={section.name} className="cheat-section mb-8">
-              <h2 className="text-lg font-bold mb-2 pb-1 border-b text-amber-700 border-gray-300 dark:text-amber-400 dark:border-gray-700">
-                {section.name} <span className="font-normal text-sm text-gray-400 dark:text-gray-500">({section.rows.length})</span>
+              <h2 className="font-display mb-2 border-b border-gray-900 pb-2 text-lg font-semibold tracking-tight text-content dark:border-gray-300">
+                {section.name} <span className="tabular text-sm font-normal text-content-subtle">{section.rows.length}</span>
               </h2>
-              <table className="cheat-table w-full text-sm border-collapse">
-                <thead>
-                  <tr className="text-left text-xs uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                    <th className="cheat-cmd py-1.5 px-2">Command</th>
-                    <th className="cheat-purpose py-1.5 px-2">Purpose</th>
-                    <th className="cheat-flags py-1.5 px-2">Key flags</th>
+              <table className="cheat-table w-full table-fixed border-collapse text-sm max-sm:block">
+                <thead className="max-sm:hidden">
+                  <tr className="text-left text-sm text-content-subtle">
+                    <th className="cheat-cmd w-[40%] px-2 py-2 font-medium">Command</th>
+                    <th className="cheat-purpose w-[28%] px-2 py-2 font-medium">Purpose</th>
+                    <th className="cheat-flags w-[32%] px-2 py-2 font-medium">Key flags</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="max-sm:block">
                   {section.rows.map((row, i) => (
                     <tr
                       key={`${section.name}-${i}`}
-                      className="border-b border-gray-100 dark:border-gray-800/50"
+                      className="border-b border-divider align-top max-sm:block max-sm:py-2"
                     >
-                      <td className="cheat-cmd py-1.5 px-2 font-mono text-xs whitespace-pre-wrap text-amber-800 dark:text-amber-300">
+                      <td className="cheat-cmd whitespace-pre-wrap break-words px-2 py-2 max-sm:block max-sm:px-0 max-sm:py-1 font-mono text-xs text-content">
                         {row.command}
                       </td>
-                      <td className="cheat-purpose py-1.5 px-2 text-gray-700 dark:text-gray-300">
+                      <td className="cheat-purpose px-2 py-2 max-sm:block max-sm:px-0 max-sm:py-1 text-content-muted">
                         {row.purpose}
                         {row.labTitle && (
-                          <div className="text-[10px] mt-0.5 text-gray-400 dark:text-gray-500">
+                          <div className="mt-0.5 text-xs text-content-subtle">
                             {row.labTitle}
                           </div>
                         )}
                       </td>
-                      <td className="cheat-flags py-1.5 px-2 font-mono text-[11px] whitespace-pre-wrap text-gray-600 dark:text-gray-400">
+                      <td className="cheat-flags whitespace-pre-wrap break-words px-2 py-2 max-sm:block max-sm:px-0 max-sm:py-1 font-mono text-[11px] text-content-subtle">
                         {row.flags || "-"}
                       </td>
                     </tr>
@@ -185,7 +188,7 @@ export default function PrintableCheatsheet({
           ))}
           </div>
 
-          <p className="text-center text-xs mt-8 no-print text-gray-400 dark:text-gray-600">
+          <p className="no-print mt-8 text-sm text-content-subtle">
             Tip: if you can&apos;t recall what a flag does without looking, drill that tool. CyberLive is timed. Muscle memory wins over recall.
           </p>
         </div>

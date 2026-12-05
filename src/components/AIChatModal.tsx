@@ -1,8 +1,6 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faXmark, faPaperPlane, faBolt } from "@fortawesome/free-solid-svg-icons";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 
 interface Message {
@@ -170,37 +168,38 @@ export default function AIChatModal({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="ai-chat-heading"
-        className="relative w-full h-[100dvh] sm:h-[600px] sm:max-w-lg sm:rounded-2xl border shadow-2xl flex flex-col overflow-hidden bg-white border-divider dark:bg-gray-900"
+        className="relative w-full h-[100dvh] sm:h-[600px] sm:max-w-lg sm:rounded-xl border shadow-2xl flex flex-col overflow-hidden bg-surface-elevated border-divider"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-divider bg-white/95 dark:bg-gray-900/95">
+        <div className="flex items-center justify-between px-4 py-2.5 border-b border-divider">
           <div className="flex items-center gap-2">
-            <FontAwesomeIcon icon={faBolt} className="w-5 h-5 text-green-700 dark:text-green-400" />
-            <h2 id="ai-chat-heading" className="text-sm font-semibold text-content">
-              Ask AI About Luis
+            <h2 id="ai-chat-heading" className="text-[0.9375rem] font-semibold text-content">
+              Ask about Luis
             </h2>
           </div>
           <button
             onClick={onClose}
             aria-label="Close chat"
-            className="p-1.5 rounded-lg transition-colors hover:bg-gray-100 text-content-subtle hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-white"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-content-subtle transition-colors hover:bg-gray-100 hover:text-content dark:hover:bg-gray-800"
           >
-            <FontAwesomeIcon icon={faXmark} className="w-5 h-5" />
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+              <path d="m3.5 3.5 9 9m0-9-9 9" />
+            </svg>
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4" data-lenis-prevent>
           {messages.length === 0 && (
             <div className="space-y-4">
-              <p className="text-sm text-center text-gray-500 dark:text-gray-300">
+              <p className="text-[0.9375rem] text-content-muted">
                 Ask me anything about Luis&apos;s experience, skills, or projects.
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="divide-y divide-[var(--border)] border-y border-divider">
                 {STARTER_QUESTIONS.map((q) => (
                   <button
                     key={q}
                     onClick={() => sendMessage(q)}
-                    className="text-left text-sm px-3 py-2.5 rounded-lg border transition-colors cursor-pointer border-divider text-content-muted hover:bg-gray-50 hover:border-gray-300 dark:hover:bg-gray-800 dark:hover:border-gray-600"
+                    className="block w-full text-left text-[0.9375rem] py-2.5 transition-colors cursor-pointer text-content-muted hover:text-accent"
                   >
                     {q}
                   </button>
@@ -215,10 +214,10 @@ export default function AIChatModal({ onClose }: { onClose: () => void }) {
               className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
             >
               <div
-                className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                className={`max-w-[85%] rounded-lg px-4 py-2.5 text-[0.9375rem] leading-relaxed ${
                   msg.role === "user"
-                    ? "bg-green-700 text-white rounded-br-md dark:bg-green-500 dark:text-gray-900"
-                    : "bg-gray-100 text-gray-800 rounded-bl-md dark:bg-gray-800 dark:text-gray-200"
+                    ? "bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900"
+                    : "bg-gray-100 text-content dark:bg-gray-800"
                 }`}
               >
                 <p className="whitespace-pre-wrap">{msg.content}</p>
@@ -243,7 +242,7 @@ export default function AIChatModal({ onClose }: { onClose: () => void }) {
 
         <form
           onSubmit={handleSubmit}
-          className="px-4 py-3 border-t border-divider bg-white/95 dark:bg-gray-900/95"
+          className="px-4 py-3 border-t border-divider"
         >
           <div className="flex items-end gap-2">
             <textarea
@@ -253,20 +252,20 @@ export default function AIChatModal({ onClose }: { onClose: () => void }) {
               onKeyDown={handleKeyDown}
               placeholder="Ask about Luis's experience..."
               rows={1}
-              className="flex-1 border rounded-xl px-3 py-2.5 text-base sm:text-sm resize-none focus:outline-none focus:ring-2 focus:border-transparent bg-gray-50 border-divider text-content placeholder-gray-400 focus:ring-green-700 dark:bg-gray-800 dark:placeholder-gray-500 dark:focus:ring-green-500"
+              className="flex-1 rounded-lg border border-gray-300 bg-surface px-3 py-2.5 text-base sm:text-[0.9375rem] resize-none text-content placeholder:text-gray-400 focus:border-gray-900 focus:outline-none dark:border-gray-700 dark:focus:border-gray-300"
             />
             <button
               type="submit"
               disabled={!input.trim() || isStreaming}
-              className="p-2.5 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-green-700 hover:bg-green-800 text-white dark:bg-green-500 dark:hover:bg-green-400 dark:text-gray-900"
+              className="inline-flex h-[2.625rem] items-center rounded-lg px-4 text-[0.9375rem] font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed bg-gray-900 hover:bg-gray-700 text-white dark:bg-gray-100 dark:hover:bg-white dark:text-gray-900"
             >
-              <FontAwesomeIcon icon={faPaperPlane} className="w-4 h-4" />
+              Send
             </button>
           </div>
-          <p className="text-[10px] mt-1.5 text-center text-gray-400 dark:text-gray-600">
+          <p className="text-xs mt-2 leading-relaxed text-content-subtle">
             Powered by AI. Responses based on Luis&apos;s actual experience.
             {" "}Messages are sent to OpenAI to generate a reply and are not stored here.{" "}
-            <a href="/privacy" className="underline underline-offset-2">Privacy</a>
+            <a href="/privacy" className="link">Privacy</a>
           </p>
         </form>
       </div>

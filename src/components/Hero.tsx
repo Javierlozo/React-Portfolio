@@ -1,163 +1,137 @@
-"use client";
-import React, { useState, useEffect } from "react";
-import { containerShell } from "./ui/Section";
+import React from "react";
 import Image from "next/image";
 import photo from "@/src/assets/pictures/Photo-127.jpg";
-import BorderDrawButton from "./BorderDrawButton";
-import SecurityTerminal from "./SecurityTerminal";
+import { FRAME } from "./ui/Section";
+import { buttonPrimary, buttonSecondary } from "./ui/button";
+import CopyButton from "./ui/CopyButton";
+import { PROFILE } from "../data/profile";
+import { learningPath } from "../data/learningPath";
+import LlmFlowDrawing from "./LlmFlowDrawing";
+
+/**
+ * The first screen answers what a recruiter checks in the first ten seconds:
+ * who, what role, where, whether they can work here, what they have shipped,
+ * and how to reach them. The facts sit in a title-block table so they can be
+ * read without reading the paragraph.
+ */
+const bscp = learningPath.inProgress.find((i) => i.id === "portswigger");
+
+const FACTS: { term: string; detail: React.ReactNode }[] = [
+  { term: "Based in", detail: `${PROFILE.location}. Open to remote US roles.` },
+  {
+    term: "Looking for",
+    detail: "Full-time Application Security or AI Security Engineer, mid or senior. Open to founding or first security engineer roles.",
+  },
+  { term: "Work status", detail: "US work authorized. No sponsorship needed." },
+  {
+    term: "Certified",
+    detail: (
+      <>
+        GIAC GCIH, GSEC, GFACT.{" "}
+        <span className="text-content-subtle">
+          {bscp?.meta ? `${bscp.meta.replace("exam", "exam in")}.` : "BSCP in progress."}
+        </span>
+      </>
+    ),
+  },
+  {
+    term: "Shipped",
+    detail: (
+      <>
+        <a href="#llm-audit" className="link">llm-audit</a>, an OWASP LLM Top 10 scanner on npm.
+      </>
+    ),
+  },
+];
 
 export default function Hero() {
-  const [scrollFraction, setScrollFraction] = useState(0);
-  const [mounted, setMounted] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setPrefersReducedMotion(mediaQuery.matches);
-    const handleChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
-  }, []);
-
-  // Scroll-linked parallax: hero fades as user scrolls down
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let ticking = false;
-    const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(() => {
-          const denom = window.innerHeight * 0.6;
-          setScrollFraction(denom > 0 ? Math.min(window.scrollY / denom, 1) : 0);
-          ticking = false;
-        });
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const scrollToPortfolio = () => {
-    document.getElementById("portfolio")?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const scrollToContact = () => {
-    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  // Apple-style: content fades and shifts up as user scrolls past
-  const heroOpacity = 1 - scrollFraction;
-  const heroTranslateY = scrollFraction * -40;
-
-  const visible = mounted || prefersReducedMotion;
-  const dur = prefersReducedMotion ? 'duration-0' : 'duration-700';
-  const delay = (ms: number) => prefersReducedMotion ? '0ms' : `${ms}ms`;
-
   return (
-    <section
-      className="min-h-screen flex flex-col items-center justify-center relative bg-transparent"
-      id="hero"
-    >
-      <div
-        className={`${containerShell("grid")} pt-20 sm:pt-24 md:pt-20 lg:pt-16 pb-12 sm:pb-0`}
-        style={{
-          opacity: Math.max(0, heroOpacity),
-          transform: `translateY(${heroTranslateY}px)`,
-          willChange: "transform, opacity",
-        }}
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 md:gap-12 lg:gap-16 items-center">
-          <div className="text-left space-y-6 sm:space-y-8 order-1">
-            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-content">
-              <span
-                className={`inline-block transition-all ease-out ${dur} ${
-                  visible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4 sm:-translate-x-8'
-                }`}
-                style={{ transitionDelay: delay(0) }}
-              >
-                Luis
-              </span>
-              <span className="inline-block mx-2 sm:mx-3"> </span>
-              <span
-                className={`inline-block transition-opacity ease-out ${dur} ${
-                  visible ? 'opacity-100' : 'opacity-0'
-                }`}
-                style={{ transitionDelay: delay(100) }}
-              >
-                Javier
-              </span>
-              <span className="inline-block mx-2 sm:mx-3"> </span>
-              <span
-                className={`inline-block transition-all ease-out ${dur} ${
-                  visible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-4 sm:translate-x-8'
-                }`}
-                style={{ transitionDelay: delay(200) }}
-              >
-                Lozoya
-              </span>
-            </h1>
+    <section id="hero" aria-label="Introduction" className="drafting-grid pt-28 sm:pt-36">
+      <div className={FRAME}>
+        <div className="flex items-center gap-4">
+          <Image
+            src={photo}
+            alt="Luis Javier Lozoya"
+            width={56}
+            height={56}
+            priority
+            className="h-14 w-14 rounded-full object-cover"
+          />
+          <p className="text-[0.9375rem] leading-snug text-content-muted">
+            {PROFILE.headline}
+          </p>
+        </div>
 
-            <h2
-              className={`font-display text-base sm:text-lg md:text-xl lg:text-2xl font-medium tracking-wide transition-all ease-out ${dur} text-content-muted ${ visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 sm:translate-y-4' }`}
-              style={{ transitionDelay: delay(350) }}
-            >
-              Software Engineer · Application Security · AI/LLM Security
-            </h2>
+        <h1 className="font-display mt-8 text-[2.75rem] font-semibold leading-[0.98] tracking-[-0.03em] text-content sm:text-[4.25rem] lg:text-[5.5rem]">
+          Luis Javier Lozoya
+        </h1>
 
-            <div
-              className={`max-w-lg transition-all ease-out ${dur} ${
-                visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 sm:translate-y-4'
-              }`}
-              style={{ transitionDelay: delay(600) }}
-            >
-              <p className="text-sm sm:text-base md:text-lg leading-relaxed text-content-muted">
-                I secure AI applications and the AWS systems they run on. I ship{" "}
-                <span className="font-normal text-content">llm-audit</span>, an OWASP LLM Top 10 scanner on npm. Five years of production React and Next.js is why I know where the bugs hide.{" "}
-                <span className="block mt-2 text-content-subtle">
-                  Charleston, SC. Open to remote US roles.
-                </span>
-              </p>
-            </div>
-
-            <p
-              className={`text-xs sm:text-sm font-light tracking-wide transition-opacity ${dur} text-content-subtle ${ visible ? 'opacity-100' : 'opacity-0' }`}
-              style={{ transitionDelay: delay(850) }}
-            >
-              GIAC GCIH + GSEC + GFACT {" · "} HackOps 2024 1st Place {" · "} HarborHack 2025 Speaker {" · "} Agentic Cloud Day 2026 Speaker {" · "} US Work Authorized
+        <div className="mt-10 grid gap-x-16 gap-y-10 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
+          <div className="max-w-[36rem]">
+            <p className="text-lg leading-relaxed text-content sm:text-xl sm:leading-relaxed">
+              I secure AI applications and the AWS systems they run on. I ship
+              llm-audit, an OWASP LLM Top 10 scanner on npm. Five years of
+              production React and Next.js is why I know where the bugs hide.
             </p>
 
-            <div className="flex flex-wrap gap-2 sm:gap-3 md:gap-4">
-              <button
-                onClick={scrollToPortfolio}
-                className="px-5 sm:px-8 py-2.5 sm:py-3 text-sm font-medium tracking-wide transition-colors duration-300 bg-gray-900 text-white hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
-              >
-                View security work
-              </button>
-              <BorderDrawButton as="a" href="/resume/Resume.pdf" download="Luis Javier Lozoya - Resume.pdf">
-                Resume
-              </BorderDrawButton>
-              <BorderDrawButton onClick={scrollToContact}>
-                Contact
-              </BorderDrawButton>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a href={PROFILE.resume} target="_blank" rel="noopener" className={buttonPrimary}>
+                Resume (PDF)
+              </a>
+              <a href={`mailto:${PROFILE.email}`} className={buttonSecondary}>
+                Email me
+              </a>
+              <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className={buttonSecondary}>
+                GitHub
+              </a>
+              <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className={buttonSecondary}>
+                LinkedIn
+              </a>
             </div>
+
+            <p className="mt-5 flex flex-wrap items-center gap-x-2 text-[0.9375rem] text-content-subtle">
+              <span className="text-content">{PROFILE.email}</span>
+              <CopyButton
+                value={PROFILE.email}
+                label="Copy email address"
+                className="inline-flex h-8 items-center gap-1.5 rounded px-1.5 text-sm text-content-subtle hover:bg-gray-100 hover:text-content dark:hover:bg-gray-800"
+              >
+                Copy
+              </CopyButton>
+            </p>
           </div>
 
-          <div className="flex flex-col items-center lg:items-end gap-6 sm:gap-8 order-2">
-            <div className="w-32 h-32 sm:w-48 sm:h-48 lg:w-64 lg:h-64">
-              <Image
-                src={photo}
-                alt="Luis Javier Lozoya, Software Engineer, Application Security, AI/LLM Security"
-                className="rounded-full object-cover border border-divider"
-                width={256}
-                height={256}
-                priority
-              />
+          {/* Title block. Hairline cells like the corner of a drawing sheet. */}
+          <dl className="self-start border-t border-gray-900 text-[0.9375rem] dark:border-gray-100">
+            {FACTS.map(({ term, detail }) => (
+              <div
+                key={term}
+                className="grid grid-cols-[7rem_minmax(0,1fr)] gap-4 border-b border-divider py-3"
+              >
+                <dt className="text-content-subtle">{term}</dt>
+                <dd className="text-content">{detail}</dd>
+              </div>
+            ))}
+            <div className="pt-3 text-sm text-content-subtle">
+              Hiring for a role?{" "}
+              <a href="#fit-check" className="link">
+                Paste the job description into Fit Check
+              </a>{" "}
+              for an honest read on the match.
             </div>
-            <SecurityTerminal />
+          </dl>
+        </div>
+
+        <div className="mt-20 pb-20 sm:mt-24 sm:pb-24">
+          <h2 className="font-display text-xl font-semibold tracking-tight text-content sm:text-2xl">
+            Where LLM apps break
+          </h2>
+          <p className="mt-2 max-w-[40rem] leading-relaxed text-content-muted">
+            Every rule in llm-audit, pinned to the spot in the request path
+            where it looks.
+          </p>
+          <div className="mt-8">
+            <LlmFlowDrawing />
           </div>
         </div>
       </div>

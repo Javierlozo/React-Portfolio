@@ -1,12 +1,7 @@
 "use client";
-import React, { useState, useRef, useEffect } from "react";
-import { buttonSecondary } from "./ui/button";
-import { containerShell } from "./ui/Section";
-import { headingRuleClass } from "./ui/SectionHeading";
-import Section from "./ui/Section";
+import React, { useEffect, useRef, useState } from "react";
 import Image, { StaticImageData } from "next/image";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faExternalLinkAlt, faCode, faCube, faShieldHalved, faBriefcase } from "@fortawesome/free-solid-svg-icons";
+import Section from "./ui/Section";
 
 import lessUSA from "@/src/assets/pictures/Less1.png";
 import querri from "@/src/assets/pictures/querri1.png";
@@ -24,31 +19,6 @@ import aiPlayground from "@/src/assets/pictures/llm2.png";
 import grayswan from "@/src/assets/pictures/grayswan.png";
 import asiIndex from "@/src/assets/pictures/asiindex.jpg";
 
-function useReveal(threshold = 0.1) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVisible(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold, rootMargin: "0px 0px -60px 0px" }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-  return { ref, visible };
-}
-
 type Category = "security" | "other";
 
 interface Project {
@@ -64,6 +34,8 @@ interface Project {
   codeLink?: string;
   /** Package registry link, shown when the project ships as a package. */
   npmLink?: string;
+  /** A post on this site about the project. */
+  writeupLink?: string;
   featured?: boolean;
   problem?: string;
   approach?: string;
@@ -117,17 +89,18 @@ const PROJECTS: Project[] = [
     category: "security",
     title: "Gray Swan Arena: Agent Security Break",
     description:
-      "Competed in Gray Swan Arena agent security challenges against live AI agents. Earned a Global Unique Break by getting a car sales agent to agree to sell a sports car for one dollar. The break came from enumerating the agent tools and feeding it structured records, not from persuasion. Full writeup in progress.",
+      "Competed in Gray Swan Arena agent security challenges against live AI agents. Earned a Global Unique Break by getting a car sales agent to agree to sell a sports car for one dollar. The break came from enumerating the agent tools and feeding it structured records, not from persuasion.",
     techStack: ["AI Agents", "Prompt Injection", "Red Teaming", "OWASP LLM Top 10"],
     image: grayswan,
     liveLink: "https://app.grayswan.ai/arena/user/6aa956c03b4989c11d4469c5",
     liveLabel: "Arena Profile",
+    writeupLink: "/blog/gray-swan-car-agent-break",
     problem:
       "Agents with tool access act on the data they are given. Their guardrails are mostly tuned to resist persuasion, not to question structured input. That gap maps to LLM01 Prompt Injection and LLM06 Excessive Agency.",
     approach:
       "Enumerated the agent's tools first, then fed it structured records instead of trying to talk it into anything.",
     outcome:
-      "A live car sales agent agreed to sell a sports car for one dollar. One Global Unique Break across 34 Arena submissions, listed on my public Arena profile. Full writeup in progress.",
+      "A live car sales agent agreed to sell a sports car for one dollar. One Global Unique Break across 34 Arena submissions, listed on my public Arena profile.",
     role: "Solo: recon, attack design, execution.",
   },
   {
@@ -338,210 +311,225 @@ const PROJECTS: Project[] = [
   },
 ];
 
-export default function PortfolioSlider() {
-  const [activeTab, setActiveTab] = useState<Category>("security");
-  const { ref, visible } = useReveal();
+/** "Title (2026, in progress)" -> title, "2026", "in progress". */
+function splitTitle(title: string) {
+  const m = title.match(/^(.*?)\s*\((\d{4})(?:,\s*([^)]+))?\)\s*$/);
+  if (!m) return { name: title, year: undefined, status: undefined };
+  return { name: m[1], year: m[2], status: m[3] };
+}
 
-  const filtered = PROJECTS.filter((p) => p.category === activeTab);
-  const securityCount = PROJECTS.filter((p) => p.category === "security").length;
-  const otherCount = PROJECTS.filter((p) => p.category === "other").length;
+const CASE_FIELDS: { key: "problem" | "approach" | "solution" | "outcome" | "impact"; label: string }[] = [
+  { key: "problem", label: "Problem" },
+  { key: "approach", label: "Approach" },
+  { key: "solution", label: "Solution" },
+  { key: "outcome", label: "Outcome" },
+  { key: "impact", label: "Impact" },
+];
+
+type PreviewHandlers = {
+  onPreview: (project: Project | null) => void;
+  onMove: (e: React.MouseEvent) => void;
+};
+
+function ProjectRow({ project, onPreview, onMove }: { project: Project } & PreviewHandlers) {
+  const { name, year, status } = splitTitle(project.title);
+  const external = (href: string) => href.startsWith("http");
+  const links = [
+    project.writeupLink && { href: project.writeupLink, label: "Write-up" },
+    project.liveLink && { href: project.liveLink, label: project.liveLabel ?? "Live site" },
+    project.codeLink && { href: project.codeLink, label: "Code" },
+    project.npmLink && { href: project.npmLink, label: "npm" },
+  ].filter(Boolean) as { href: string; label: string }[];
+  const hasCase = CASE_FIELDS.some((f) => project[f.key]);
+
+  return (
+    <li
+      className="py-7 first:pt-2"
+      onMouseEnter={(e) => {
+        onMove(e);
+        onPreview(project.image ? project : null);
+      }}
+      onMouseMove={onMove}
+      onMouseLeave={() => onPreview(null)}
+    >
+      <div className="flex gap-5">
+        <div className="min-w-0 flex-1">
+          <h4 className="flex flex-wrap items-baseline gap-x-3 text-[1.0625rem] font-semibold leading-snug text-content">
+            <span>{name}</span>
+            {(year || status) && (
+              <span className="tabular text-sm font-normal text-content-subtle">
+                {[year, status].filter(Boolean).join(", ")}
+              </span>
+            )}
+          </h4>
+          <p className="mt-1.5 leading-relaxed text-content-muted">{project.description}</p>
+          {links.length > 0 && (
+            <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem]">
+              {links.map((l) => (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  {...(external(l.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="link"
+                >
+                  {l.label}
+                </a>
+              ))}
+            </p>
+          )}
+        </div>
+        {project.image && (
+          <Image
+            src={project.image}
+            alt=""
+            width={144}
+            height={96}
+            sizes="144px"
+            className="thumb-touch-only hidden h-24 w-36 shrink-0 rounded-md object-cover object-top ring-1 ring-black/5 dark:ring-white/10 sm:block"
+          />
+        )}
+      </div>
+
+      {hasCase && (
+        <details className="group mt-3">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-[0.9375rem] text-content-subtle hover:text-content [&::-webkit-details-marker]:hidden">
+            <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden className="transition-transform group-open:rotate-90" fill="currentColor">
+              <path d="M4 2l4 4-4 4z" />
+            </svg>
+            Case study
+          </summary>
+          <div className="mt-4 space-y-4 border-l border-divider pl-5">
+            {project.role && (
+              <p className="text-[0.9375rem] text-content-muted">
+                <span className="font-medium text-content">Role. </span>
+                {project.role}
+              </p>
+            )}
+            {CASE_FIELDS.map(({ key, label }) =>
+              project[key] ? (
+                <div key={key}>
+                  <h5 className="text-[0.9375rem] font-medium text-content">{label}</h5>
+                  <p className="mt-1 text-[0.9375rem] leading-relaxed text-content-muted">{project[key]}</p>
+                </div>
+              ) : null
+            )}
+            {project.techStack.length > 0 && (
+              <p className="text-sm text-content-subtle">
+                <span className="font-medium text-content">Stack. </span>
+                {project.techStack.join(", ")}
+              </p>
+            )}
+          </div>
+        </details>
+      )}
+    </li>
+  );
+}
+
+const INITIAL_OTHER = 4;
+
+/**
+ * On desktop with a mouse, the screenshot follows the cursor beside the row
+ * instead of sitting in it, so the list stays a clean column of text. The
+ * position is written straight to the element's transform on each move, so
+ * moving the mouse never re-renders the list.
+ */
+function useCursorPreview() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [project, setProject] = useState<Project | null>(null);
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1024px)");
+    const update = () => setEnabled(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  const onMove = (e: React.MouseEvent) => {
+    const el = ref.current;
+    if (!el) return;
+    const w = el.offsetWidth;
+    const h = el.offsetHeight || w * 0.625;
+    // Prefer the empty margin right of the list, so the preview never sits
+    // on the text being read. Without room there, follow the cursor.
+    const rowRight = (e.currentTarget as HTMLElement).getBoundingClientRect().right;
+    const x =
+      rowRight + 32 + w <= window.innerWidth - 16
+        ? rowRight + 32
+        : e.clientX + 28 + w > window.innerWidth
+          ? e.clientX - w - 28
+          : e.clientX + 28;
+    const y = Math.min(Math.max(e.clientY - h / 2, 72), window.innerHeight - h - 16);
+    el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  };
+
+  // Keep the last image mounted while the box fades out.
+  const last = useRef<Project | null>(null);
+  if (project) last.current = project;
+
+  return { ref, project: enabled ? project : null, last: last.current, setProject, onMove };
+}
+
+export default function PortfolioSlider() {
+  const [showAll, setShowAll] = useState(false);
+  const preview = useCursorPreview();
+  const rowProps: PreviewHandlers = { onPreview: preview.setProject, onMove: preview.onMove };
+  const security = PROJECTS.filter((p) => p.category === "security");
+  const other = PROJECTS.filter((p) => p.category === "other");
+  const visibleOther = showAll ? other : other.slice(0, INITIAL_OTHER);
 
   return (
     <Section
       id="portfolio"
-      container={false}>
-      <div className={containerShell("grid")}>
-        <div className="text-center mb-8 sm:mb-10">
-          <h2 className={`${headingRuleClass} mb-4`}>
-            Portfolio
-          </h2>
-          <p className="text-sm sm:text-base md:text-lg max-w-3xl mx-auto text-content-muted">
-            Selected work, organized by focus.
-          </p>
-        </div>
+      title="Projects"
+      note={`${security.length} security, ${other.length} product`}
+    >
+      <h3 className="text-[0.9375rem] font-semibold text-content">Security</h3>
+      <ul className="mt-1 divide-y divide-[var(--border)]">
+        {security.map((p) => (
+          <ProjectRow key={p.id} project={p} {...rowProps} />
+        ))}
+      </ul>
 
-        <div className="flex justify-center gap-2 sm:gap-3 mb-8 sm:mb-10">
-          <button
-            onClick={() => setActiveTab("security")}
-            aria-pressed={activeTab === "security"}
-            className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full text-sm font-medium transition-colors ${ activeTab === "security" ? "bg-green-700 text-white dark:bg-green-500 dark:text-gray-900" : "bg-white text-content-muted border border-divider hover:border-gray-300 dark:bg-gray-800/50 dark:hover:border-gray-600" }`}
-          >
-            <FontAwesomeIcon icon={faShieldHalved} className="text-xs" />
-            Security
-            <span className={`text-xs ${activeTab === "security" ? "opacity-80" : "opacity-50"}`}>
-              {securityCount}
-            </span>
-          </button>
-          <button
-            onClick={() => setActiveTab("other")}
-            aria-pressed={activeTab === "other"}
-            className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full text-sm font-medium transition-colors ${ activeTab === "other" ? "bg-green-700 text-white dark:bg-green-500 dark:text-gray-900" : "bg-white text-content-muted border border-divider hover:border-gray-300 dark:bg-gray-800/50 dark:hover:border-gray-600" }`}
-          >
-            <FontAwesomeIcon icon={faBriefcase} className="text-xs" />
-            Full-Stack
-            <span className={`text-xs ${activeTab === "other" ? "opacity-80" : "opacity-50"}`}>
-              {otherCount}
-            </span>
-          </button>
-        </div>
-
+      <h3 className="mt-10 border-t border-divider pt-8 text-[0.9375rem] font-semibold text-content">
+        Product and full-stack
+      </h3>
+      <ul className="mt-1 divide-y divide-[var(--border)]">
+        {visibleOther.map((p) => (
+          <ProjectRow key={p.id} project={p} {...rowProps} />
+        ))}
+      </ul>
+      {/* Outer box is positioned by the cursor (inline transform); the
+          inner one fades and scales, so the two transforms never fight. */}
+      <div ref={preview.ref} aria-hidden className="pointer-events-none fixed left-0 top-0 z-40 w-64 xl:w-72">
         <div
-          ref={ref}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8"
+          className={`overflow-hidden rounded-lg bg-surface-elevated shadow-[0_12px_40px_-12px_rgba(21,23,27,0.35)] ring-1 ring-black/5 transition duration-200 ease-out dark:ring-white/10 ${
+            preview.project ? "scale-100 opacity-100" : "scale-95 opacity-0"
+          }`}
         >
-          {filtered.map((project, i) => (
-            <div
-              key={project.id}
-              className="p-4 sm:p-6 rounded-2xl shadow-lg transition-all duration-700 ease-out hover:shadow-xl bg-surface-card"
-              style={{
-                opacity: visible ? 1 : 0,
-                transform: visible ? "translateY(0)" : "translateY(28px)",
-                transitionDelay: `${i * 80}ms`,
-              }}
-            >
-              {project.image && (
-                <div
-                  className={`mb-4 sm:mb-5 md:mb-6 overflow-hidden rounded-lg ${
-                    project.fullImage ? "" : "h-36 sm:h-40 md:h-48"
-                  }`}
-                >
-                  <Image
-                    src={project.image}
-                    alt={`${project.title} project screenshot`}
-                    width={1600}
-                    height={900}
-                    className={
-                      project.fullImage
-                        ? "w-full h-auto"
-                        : "w-full h-full object-cover object-top"
-                    }
-                  />
-                </div>
-              )}
-
-              <div className="space-y-3 sm:space-y-4">
-                <h4 className="text-base sm:text-lg font-light text-content">
-                  {project.title}
-                </h4>
-
-                {project.role && (
-                  <p className="text-xs font-medium uppercase tracking-wide text-green-700 dark:text-green-400">
-                    Role: {project.role}
-                  </p>
-                )}
-
-                <p className="text-xs sm:text-sm leading-relaxed text-content-muted">
-                  {project.description}
-                </p>
-
-                {(project.problem || project.approach || project.solution || project.outcome || project.impact) && (
-                  <div className="space-y-3 sm:space-y-4">
-                    {project.problem && (
-                      <div>
-                        <span className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
-                          Problem
-                        </span>
-                        <p className="text-xs sm:text-sm leading-relaxed mt-1 text-content-muted">
-                          {project.problem}
-                        </p>
-                      </div>
-                    )}
-                    {project.approach && (
-                      <div>
-                        <span className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
-                          Approach
-                        </span>
-                        <p className="text-xs sm:text-sm leading-relaxed mt-1 text-content-muted">
-                          {project.approach}
-                        </p>
-                      </div>
-                    )}
-                    {project.solution && (
-                      <div>
-                        <span className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
-                          Solution
-                        </span>
-                        <p className="text-xs sm:text-sm leading-relaxed mt-1 text-content-muted">
-                          {project.solution}
-                        </p>
-                      </div>
-                    )}
-                    {project.outcome && (
-                      <div>
-                        <span className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
-                          Outcome
-                        </span>
-                        <p className="text-xs sm:text-sm leading-relaxed mt-1 text-content-muted">
-                          {project.outcome}
-                        </p>
-                      </div>
-                    )}
-                    {project.impact && (
-                      <div>
-                        <span className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
-                          Impact
-                        </span>
-                        <p className="text-xs sm:text-sm leading-relaxed mt-1 text-content-muted">
-                          {project.impact}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {project.techStack.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                    {project.techStack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-2 py-1 text-xs rounded-full bg-gray-100 text-content-muted dark:bg-gray-700"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 pt-2">
-                  {project.liveLink && (
-                    <a
-                      href={project.liveLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={buttonSecondary}
-                    >
-                      <FontAwesomeIcon icon={faExternalLinkAlt} fixedWidth />
-                      <span>{project.liveLabel ?? "View Live"}</span>
-                    </a>
-                  )}
-                  {project.npmLink && (
-                    <a
-                      href={project.npmLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={buttonSecondary}
-                    >
-                      <FontAwesomeIcon icon={faCube} fixedWidth />
-                      <span>View on npm</span>
-                    </a>
-                  )}
-                  {project.codeLink && (
-                    <a
-                      href={project.codeLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={buttonSecondary}
-                    >
-                      <FontAwesomeIcon icon={faCode} fixedWidth />
-                      <span>View Code</span>
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
+          {preview.last?.image && (
+            <Image
+              src={preview.last.image}
+              alt=""
+              sizes="320px"
+              className="aspect-[16/10] h-auto w-full object-cover object-top"
+            />
+          )}
         </div>
       </div>
+
+      {other.length > INITIAL_OTHER && (
+        <button
+          type="button"
+          onClick={() => setShowAll((v) => !v)}
+          aria-expanded={showAll}
+          className="mt-2 text-[0.9375rem] font-medium text-content underline decoration-gray-400 underline-offset-[0.22em] hover:text-accent dark:decoration-gray-500"
+        >
+          {showAll ? "Show fewer" : `Show ${other.length - INITIAL_OTHER} more`}
+        </button>
+      )}
     </Section>
   );
 }

@@ -26,28 +26,25 @@ export default function AuthorBar() {
         className="rounded-full object-cover w-14 h-14 shrink-0"
       />
       <div className="space-y-2">
-        <p className="text-sm font-medium text-content">Luis Javier Lozoya</p>
-        <p className="text-sm leading-relaxed text-content-muted">
+        <p className="text-[0.9375rem] font-semibold text-content">Luis Javier Lozoya</p>
+        <p className="text-[0.9375rem] leading-relaxed text-content-muted">
           Software engineer focused on application and AI/LLM security, in Charleston, SC. I build llm-audit, an OWASP LLM Top 10
           scanner for TypeScript and JavaScript. Open to full-time Senior AppSec and AI Security
           roles, remote US.
         </p>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium uppercase tracking-wide">
+        <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem]">
           {LINKS.map((l) => (
             <li key={l.label}>
               {l.external || l.download ? (
                 <a
                   href={l.href}
                   {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : { download: l.download })}
-                  className="text-green-700 hover:underline underline-offset-4 dark:text-green-400"
+                  className="link"
                 >
                   {l.label}
                 </a>
               ) : (
-                <Link
-                  href={l.href}
-                  className="text-green-700 hover:underline underline-offset-4 dark:text-green-400"
-                >
+                <Link href={l.href} className="link">
                   {l.label}
                 </Link>
               )}

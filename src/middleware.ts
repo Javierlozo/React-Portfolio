@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getLabByLegacySlug, getLabPath } from "./data/labs";
+import { isAdmin } from "./lib/admin-auth";
 
 function buildCsp(nonce: string, isDev: boolean): string {
   // Prod uses strict-dynamic + nonce: every script must be nonced or transitively
@@ -50,7 +51,7 @@ export async function middleware(request: NextRequest) {
         process.env.SUPABASE_SERVICE_ROLE_KEY!
       );
       const { data, error } = await supabase.auth.getUser(token);
-      if (error || !data.user) {
+      if (error || !isAdmin(data.user)) {
         const response = NextResponse.redirect(new URL("/admin/login", request.url));
         response.cookies.set("admin_token", "", { maxAge: 0, path: "/" });
         return attachCsp(response, csp);
