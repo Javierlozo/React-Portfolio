@@ -2,13 +2,6 @@ import type { Metadata } from "next";
 import { containerShell } from "../../../../../components/ui/Section";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faArrowLeft,
-  faArrowRight,
-  faArrowUpRightFromSquare,
-} from "@fortawesome/free-solid-svg-icons";
-import { faGithub } from "@fortawesome/free-brands-svg-icons";
 import {
   getAllNoteParams,
   getNote,
@@ -99,79 +92,43 @@ export default async function NotePage({ params }: Props) {
   const { prev, next } = getAdjacent(repo, section, slug);
 
   return (
-    <div className="min-h-screen pt-20 sm:pt-24 pb-12 sm:pb-16 bg-surface">
+    <div className="min-h-screen bg-surface pb-16 pt-28 sm:pb-24 sm:pt-32">
       <div className={containerShell("prose")}>
         <article>
-          <Link
-            href={`/notes/${repo}#${section}`}
-            className="inline-flex items-center gap-2 text-sm font-medium mb-8 text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300"
-          >
-            <FontAwesomeIcon icon={faArrowLeft} />{" "}
+          <Link href={`/notes/${repo}#${section}`} className="link text-[0.9375rem]">
             {s ? `Back to ${s.title}` : "Back"}
           </Link>
 
-          <header className="mb-8 sm:mb-10">
-            <p className="font-mono text-xs font-semibold uppercase tracking-widest mb-2 text-amber-700 dark:text-amber-400">
+          <header className="mb-10 mt-8">
+            <p className="text-[0.9375rem] text-content-subtle">
               {r?.shortName}
-              {s ? ` · ${s.title}` : ""}
+              {s ? `, ${s.title}` : ""}
             </p>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-semibold leading-tight tracking-tight mb-4 text-content">
+            <h1 className="font-display mt-2 text-4xl font-semibold leading-[1.08] tracking-tight text-content sm:text-5xl">
               {note.title}
             </h1>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-content-subtle">
+            <p className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-[0.9375rem] text-content-subtle">
               <span>{minutes} min read</span>
               {note.topic && (
-                <>
-                  <span className="text-gray-300 dark:text-gray-600">·</span>
-                  <a
-                    href={note.topic}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="inline-flex items-center gap-1.5 hover:text-amber-700 dark:hover:text-amber-300"
-                  >
-                    <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
-                    PortSwigger topic
-                  </a>
-                </>
+                <a href={note.topic} target="_blank" rel="noreferrer noopener" className="link">
+                  PortSwigger topic
+                </a>
               )}
               {note.source && (
-                <>
-                  <span className="text-gray-300 dark:text-gray-600">·</span>
-                  <a
-                    href={note.source}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="inline-flex items-center gap-1.5 hover:text-amber-700 dark:hover:text-amber-300"
-                  >
-                    <FontAwesomeIcon icon={faGithub} />
-                    Source on GitHub
-                  </a>
-                </>
+                <a href={note.source} target="_blank" rel="noreferrer noopener" className="link">
+                  Source on GitHub
+                </a>
               )}
-            </div>
+            </p>
           </header>
 
           {headings.length > 2 && (
-            <nav
-              aria-label="On this page"
-              className="not-prose mb-12 rounded-2xl border border-gray-200 dark:border-gray-700/70 bg-white dark:bg-gray-800/40 p-5 sm:p-6"
-            >
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400 mb-4">
-                On this page
-              </p>
-              <ol className="space-y-2.5">
-                {headings.map((h, i) => (
-                  <li
-                    key={h.slug}
-                    className="flex items-baseline gap-3 text-sm sm:text-base"
-                  >
-                    <span className="font-mono text-xs text-gray-400 dark:text-gray-500 tabular-nums shrink-0 w-6">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <a
-                      href={`#${h.slug}`}
-                      className="text-gray-700 dark:text-gray-300 hover:text-amber-700 dark:hover:text-amber-400 transition-colors"
-                    >
+            <nav aria-label="On this page" className="not-prose mb-12 border-y border-divider py-5">
+              <p className="text-[0.9375rem] font-semibold text-content">On this page</p>
+              <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-[0.9375rem] marker:text-content-subtle">
+                {headings.map((h) => (
+                  <li key={h.slug} className="pl-1">
+                    <a href={`#${h.slug}`} className="text-content-muted hover:text-content">
                       {h.text}
                     </a>
                   </li>
@@ -185,19 +142,17 @@ export default async function NotePage({ params }: Props) {
           <AuthorBar />
 
           {(prev || next) && (
-            <nav className="mt-16 pt-8 border-t border-gray-200 dark:border-gray-700/70">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <nav aria-label="More in this section" className="mt-16 border-t border-divider pt-8">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 {prev ? (
                   <Link
                     href={`/notes/${repo}/${section}/${prev.slug}`}
-                    className="group rounded-xl p-4 border border-divider bg-white dark:bg-gray-800/40 hover:border-amber-400 dark:hover:border-amber-500/50 hover:shadow-sm transition-colors"
+                    className="group block text-content hover:text-content"
                   >
-                    <p className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-wide mb-1.5 text-content-subtle group-hover:text-amber-700 dark:group-hover:text-amber-400">
-                      <FontAwesomeIcon icon={faArrowLeft} /> Previous
-                    </p>
-                    <p className="text-sm font-semibold text-content line-clamp-2">
+                    <span className="block text-sm text-content-subtle">Previous</span>
+                    <span className="mt-1 block font-medium leading-snug line-clamp-2 group-hover:text-accent">
                       {prev.title}
-                    </p>
+                    </span>
                   </Link>
                 ) : (
                   <span className="hidden sm:block" />
@@ -205,14 +160,12 @@ export default async function NotePage({ params }: Props) {
                 {next ? (
                   <Link
                     href={`/notes/${repo}/${section}/${next.slug}`}
-                    className="group rounded-xl p-4 border border-divider bg-white dark:bg-gray-800/40 hover:border-amber-400 dark:hover:border-amber-500/50 hover:shadow-sm transition-colors text-right"
+                    className="group block text-content hover:text-content sm:text-right"
                   >
-                    <p className="flex items-center justify-end gap-2 font-mono text-[10px] font-semibold uppercase tracking-wide mb-1.5 text-content-subtle group-hover:text-amber-700 dark:group-hover:text-amber-400">
-                      Next <FontAwesomeIcon icon={faArrowRight} />
-                    </p>
-                    <p className="text-sm font-semibold text-content line-clamp-2">
+                    <span className="block text-sm text-content-subtle">Next</span>
+                    <span className="mt-1 block font-medium leading-snug line-clamp-2 group-hover:text-accent">
                       {next.title}
-                    </p>
+                    </span>
                   </Link>
                 ) : (
                   <span className="hidden sm:block" />

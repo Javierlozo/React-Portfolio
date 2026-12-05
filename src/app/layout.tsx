@@ -1,5 +1,5 @@
 import "../styles/globals.css";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Archivo, JetBrains_Mono } from "next/font/google";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { ThemeProvider } from "../contexts/ThemeContext";
@@ -9,16 +9,18 @@ import ErrorBoundary from "../components/ErrorBoundary";
 import AIChatButton from "../components/AIChatButton";
 import PageTracker from "../components/PageTracker";
 import SiteChrome from "../components/SiteChrome";
-import SmoothScroll from "../components/SmoothScroll";
 import CommandPalette from "../components/CommandPalette";
 import { getSearchIndex } from "../lib/search-index";
 import { ReactNode } from "react";
 import { headers } from "next/headers";
 
-const inter = Inter({
+// One family for everything. Archivo's width axis gives the display type its
+// expanded, drafting-sheet cut without a second font file.
+const archivo = Archivo({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-inter",
+  axes: ["wdth"],
+  variable: "--font-sans",
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -26,13 +28,6 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
   weight: ["400", "500", "600"],
   variable: "--font-mono",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
 });
 
 export const metadata = {
@@ -159,24 +154,26 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="manifest" href="/site.webmanifest" />
-        <meta name="theme-color" content="#1f2937" />
-        <meta name="msapplication-TileColor" content="#1f2937" />
+        <meta name="theme-color" content="#FAFAFB" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#131417" media="(prefers-color-scheme: dark)" />
+        <meta name="msapplication-TileColor" content="#131417" />
+        <link rel="alternate" type="application/rss+xml" title="Luis Javier Lozoya, writing" href="/feed.xml" />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
         <script
           nonce={nonce}
           suppressHydrationWarning
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem('theme');var c=t==='light'?'light':'dark';document.documentElement.classList.add(c);}catch(e){document.documentElement.classList.add('dark');}`,
+            __html: `try{var t=localStorage.getItem('theme');var c=t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.classList.add(c);}catch(e){document.documentElement.classList.add('light');}`,
           }}
         />
       </head>
-      <body className={`${inter.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable} font-sans min-h-screen transition-colors duration-300`}>
+      <body className={`${archivo.variable} ${jetbrainsMono.variable} font-sans min-h-screen`}>
         <StructuredData />
         <ConsoleMessage />
         <ThemeProvider>
           <a
             href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-modal focus:px-4 focus:py-2 focus:bg-white focus:text-gray-900 focus:rounded focus:shadow-lg focus:text-sm focus:font-medium"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-modal focus:px-4 focus:py-2 focus:bg-surface-elevated focus:text-content focus:rounded focus:border focus:border-divider focus:text-sm focus:font-medium"
           >
             Skip to main content
           </a>
@@ -191,7 +188,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <AIChatButton />
           </SiteChrome>
           <PageTracker />
-          <SmoothScroll />
           <CommandPalette docs={getSearchIndex()} />
         </ThemeProvider>
       </body>

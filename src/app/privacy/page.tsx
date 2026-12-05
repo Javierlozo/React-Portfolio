@@ -222,40 +222,39 @@ const SECTIONS: Section[] = [
 
 export default function PrivacyPage() {
   return (
-    <main className={containerShell()}>
-      <div className="max-w-2xl mx-auto py-16 sm:py-24">
-        <p className="font-mono text-xs uppercase tracking-wide text-amber-700 dark:text-amber-400 mb-4">
-          Privacy
-        </p>
-        <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900 dark:text-gray-50 mb-6">
+    // A div, not <main>: the root layout already renders the page's <main>.
+    <div className="min-h-screen bg-surface pb-24 pt-28 sm:pt-32">
+      <div className={containerShell("prose")}>
+        <p className="text-[0.9375rem] text-content-subtle">Privacy</p>
+        <h1 className="font-display mt-2 text-4xl font-semibold tracking-tight text-content sm:text-5xl">
           What this site records
         </h1>
-        <p className="text-lg text-gray-700 dark:text-gray-300 leading-relaxed mb-16">
+        <p className="mt-6 text-lg leading-relaxed text-content-muted">
           Written from the code rather than from a template, so it is longer
           than it would otherwise be. The site keeps its own analytics, and that
           means saying what is in them.
         </p>
 
-        <div className="space-y-12">
+        <div className="mt-14 space-y-12">
           {SECTIONS.map((s) => (
-            <section key={s.title}>
-              <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-50 mb-3">
+            <section key={s.title} className="border-t border-divider pt-8">
+              <h2 className="text-[1.0625rem] font-semibold text-content">
                 {s.title}
               </h2>
-              <div className="space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1 [&_code]:font-mono [&_code]:text-sm [&_a]:underline [&_a]:underline-offset-4">
+              <div className="mt-3 space-y-3 leading-relaxed text-content-muted [&_a]:text-content [&_a]:underline [&_a]:decoration-[var(--underline)] [&_a]:underline-offset-[0.22em] hover:[&_a]:text-accent [&_code]:font-mono [&_code]:text-[0.875rem] [&_code]:text-content [&_strong]:font-semibold [&_strong]:text-content [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_ul]:marker:text-gray-400">
                 {s.body}
               </div>
             </section>
           ))}
         </div>
 
-        <p className="mt-16 pt-8 border-t border-gray-200 dark:border-gray-800 text-sm text-gray-500">
+        <p className="mt-16 border-t border-divider pt-8 text-sm text-content-subtle">
           Last updated 3 October 2026.{" "}
-          <Link href="/" className="underline underline-offset-4">
+          <Link href="/" className="link">
             Back to the site
           </Link>
         </p>
       </div>
-    </main>
+    </div>
   );
 }

@@ -1,30 +1,26 @@
-"use client";
-import React, { useRef, useState, useEffect } from "react";
-import SectionHeading from "./ui/SectionHeading";
-import Section, { containerShell } from "./ui/Section";
+import React from "react";
 import Image, { StaticImageData } from "next/image";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faExternalLinkAlt } from "@fortawesome/free-solid-svg-icons";
-
+import Section from "./ui/Section";
 import { learningPath } from "@/src/data/learningPath";
 
 import gcih from "@/src/assets/certifications/GCIH.png";
 import gsec from "@/src/assets/certifications/GSEC.png";
 import gfact from "@/src/assets/certifications/GFACT.png";
-import coursera from "@/src/assets/certifications/Coursera.png";
-import systemAdm from "@/src/assets/certifications/System Adm.png";
 
 interface Cert {
   title: string;
+  full: string;
   issuer: string;
   date: string;
-  image: StaticImageData;
+  image?: StaticImageData;
   verifyLink?: string;
 }
 
+// Verifiable first. A recruiter can click through to Credly and confirm.
 const CERTS: Cert[] = [
   {
     title: "GIAC GCIH",
+    full: "Certified Incident Handler",
     issuer: "SANS Institute",
     date: "Aug 2026",
     image: gcih,
@@ -32,6 +28,7 @@ const CERTS: Cert[] = [
   },
   {
     title: "GIAC GSEC",
+    full: "Security Essentials",
     issuer: "SANS Institute",
     date: "Apr 2026",
     image: gsec,
@@ -39,23 +36,14 @@ const CERTS: Cert[] = [
   },
   {
     title: "GIAC GFACT",
+    full: "Foundational Cybersecurity Technologies",
     issuer: "SANS Institute",
     date: "Jan 2026",
     image: gfact,
     verifyLink: "https://www.credly.com/badges/e82ec125-f253-430a-9daa-b0146f3b056b",
   },
-  {
-    title: "Cybersecurity / SysAdmin",
-    issuer: "Purdue / Ivy Tech",
-    date: "2023",
-    image: systemAdm,
-  },
-  {
-    title: "Intro to AI",
-    issuer: "Google (Coursera)",
-    date: "2025",
-    image: coursera,
-  },
+  { title: "Cybersecurity / SysAdmin", full: "Certificate", issuer: "Purdue / Ivy Tech", date: "2023" },
+  { title: "Intro to AI", full: "Certificate", issuer: "Google (Coursera)", date: "2025" },
 ];
 
 function formatLastUpdated(iso: string): string {
@@ -67,120 +55,56 @@ function formatLastUpdated(iso: string): string {
   });
 }
 
-function useReveal() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVisible(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.15, rootMargin: "0px 0px -60px 0px" }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-  return { ref, visible };
-}
-
 export default function CertificationsShowcase() {
-  const { ref, visible } = useReveal();
-
   return (
-    <Section
-      id="certifications"
-      tone="alt"
-      container={false}>
-      <div className={containerShell("grid")}>
-        <SectionHeading title="Credentials" margin="mb-10" />
-
-        <div ref={ref} className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-          {CERTS.map((cert, i) => {
-            const card = (
-              <div
-                className="group flex flex-col h-full rounded-xl border bg-white border-gray-200 hover:border-gray-300 dark:bg-gray-800/50 dark:border-gray-700/60 dark:hover:border-gray-600 overflow-hidden"
-                style={{
-                  opacity: visible ? 1 : 0,
-                  transform: visible ? "translateY(0)" : "translateY(16px)",
-                  transition: "opacity 600ms ease-out, transform 600ms ease-out",
-                  transitionDelay: `${i * 80}ms`,
-                }}
-              >
-                <div className="relative aspect-[4/3] bg-gray-50 dark:bg-gray-900/50">
-                  <Image
-                    src={cert.image}
-                    alt={`${cert.title} certification`}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 50vw, 25vw"
-                  />
-                </div>
-                <div className="p-3 sm:p-4 flex-1 flex flex-col">
-                  <h3 className="text-sm sm:text-base font-medium text-content">
-                    {cert.title}
-                  </h3>
-                  <div className="mt-1 text-xs text-content-subtle">
-                    {cert.issuer} · {cert.date}
-                  </div>
-                  {cert.verifyLink && (
-                    <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 group-hover:underline">
-                      <FontAwesomeIcon icon={faExternalLinkAlt} className="text-[10px]" />
-                      Verify
-                    </span>
-                  )}
-                </div>
-              </div>
-            );
-            return cert.verifyLink ? (
+    <Section id="certifications" title="Credentials" note={`Updated ${formatLastUpdated(learningPath.lastUpdated)}`}>
+      <ul className="divide-y divide-[var(--border)] border-b border-divider">
+        {CERTS.map((cert) => (
+          <li key={cert.title} className="flex items-center gap-4 py-3.5">
+            {cert.image ? (
+              <Image src={cert.image} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded object-cover" />
+            ) : (
+              <span aria-hidden className="h-10 w-10 shrink-0 rounded bg-gray-100 dark:bg-gray-800" />
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="font-medium text-content">
+                {cert.title} <span className="font-normal text-content-muted">{cert.full}</span>
+              </p>
+              <p className="text-sm text-content-subtle">
+                {cert.issuer}, {cert.date}
+              </p>
+            </div>
+            {cert.verifyLink && (
               <a
-                key={cert.title}
                 href={cert.verifyLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block"
+                className="link shrink-0 text-[0.9375rem]"
+                aria-label={`Verify ${cert.title} on Credly`}
               >
-                {card}
+                Verify
               </a>
-            ) : (
-              <div key={cert.title}>{card}</div>
-            );
-          })}
-        </div>
+            )}
+          </li>
+        ))}
+      </ul>
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm">
-          <span className="font-mono uppercase tracking-widest text-content-muted mr-1">
-            In progress
-          </span>
-          {learningPath.inProgress.map(({ id, label, meta, progress }) => (
-            <span
-              key={id}
-              title={meta}
-              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 border-amber-300 text-amber-800 bg-amber-50 dark:border-amber-500/40 dark:text-amber-300 dark:bg-amber-500/10"
-            >
-              <span className="block h-1.5 w-1.5 rounded-full bg-amber-500" />
+      <h3 className="mt-8 text-[0.9375rem] font-semibold text-content">In progress</h3>
+      <ul className="mt-2 space-y-2">
+        {learningPath.inProgress.map(({ id, label, meta, progress }) => (
+          <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-4 text-[0.9375rem]">
+            <span className="text-content">
               {label}
-              {progress && (
-                <span className="tabular-nums opacity-75">
-                  {progress.current}/{progress.total} {progress.unit}
-                </span>
-              )}
+              {meta && <span className="text-content-subtle">, {meta}</span>}
             </span>
-          ))}
-        </div>
-
-        <p className="mt-6 text-center text-xs text-content-muted">
-          Updated {formatLastUpdated(learningPath.lastUpdated)}
-        </p>
-      </div>
+            {progress && (
+              <span className="tabular text-sm text-content-subtle">
+                {progress.current} of {progress.total} {progress.unit}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
     </Section>
   );
 }

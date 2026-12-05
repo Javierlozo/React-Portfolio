@@ -1,15 +1,7 @@
 import type { Metadata } from "next";
-import { buttonPrimary, buttonSecondary } from "../../components/ui/button";
 import { containerShell } from "../../components/ui/Section";
 import Link from "next/link";
 import Image from "next/image";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faBookOpen,
-  faArrowRight,
-  faGithub,
-  faFolderTree,
-} from "./icons";
 import { NOTES_REPOS, NOTES_ROADMAP, type NotesRepo } from "../../data/notes";
 
 export const metadata: Metadata = {
@@ -36,126 +28,64 @@ export const metadata: Metadata = {
   },
 };
 
-const STATUS_BADGE: Record<
-  NotesRepo["status"],
-  { label: string; className: string }
-> = {
-  "in-progress": {
-    label: "In progress",
-    className:
-      "bg-amber-600 text-white border-amber-700 dark:bg-amber-500 dark:text-gray-900 dark:border-amber-400",
-  },
-  upcoming: {
-    label: "Upcoming",
-    className:
-      "bg-blue-600 text-white border-blue-700 dark:bg-blue-500 dark:text-gray-900 dark:border-blue-400",
-  },
-  done: {
-    label: "Done",
-    className:
-      "bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-500/40",
-  },
+const STATUS_LABEL: Record<NotesRepo["status"], string> = {
+  "in-progress": "In progress",
+  upcoming: "Upcoming",
+  done: "Done",
 };
 
-const ROADMAP_BADGE: Record<
-  (typeof NOTES_ROADMAP)[number]["status"],
-  { label: string; className: string }
-> = {
-  "in-progress": {
-    label: "In progress",
-    className:
-      "bg-amber-600 text-white border-amber-700 dark:bg-amber-500 dark:text-gray-900 dark:border-amber-400",
-  },
-  next: {
-    label: "Next",
-    className:
-      "bg-blue-600 text-white border-blue-700 dark:bg-blue-500 dark:text-gray-900 dark:border-blue-400",
-  },
-  later: {
-    label: "Later",
-    className:
-      "bg-gray-100 text-gray-700 border-gray-300 dark:bg-gray-700/40 dark:text-gray-300 dark:border-gray-600/40",
-  },
+const ROADMAP_LABEL: Record<(typeof NOTES_ROADMAP)[number]["status"], string> = {
+  "in-progress": "In progress",
+  next: "Next",
+  later: "Later",
 };
 
-function RepoCard({ repo }: { repo: NotesRepo }) {
-  const badge = STATUS_BADGE[repo.status];
+const sectionHeading = "text-[0.9375rem] font-semibold text-content";
+
+function RepoRow({ repo }: { repo: NotesRepo }) {
   const repoHref = `/notes/${repo.repoName}`;
   return (
-    <article className="group relative rounded-2xl bg-white border border-gray-200 dark:bg-gray-800/40 dark:border-gray-700/80 p-5 sm:p-6 md:p-7 hover:border-amber-400 dark:hover:border-amber-500/60 transition-colors flex flex-col h-full">
-      {/* Stretched link covering the whole card */}
-      <Link
-        href={repoHref}
-        aria-label={`Open ${repo.name} notes`}
-        className="absolute inset-0 rounded-2xl z-0"
-      />
-
-      <div className="relative flex items-start gap-4 mb-4">
+    <li className="py-7 first:pt-2">
+      <div className="flex items-start gap-4">
         <Image
           src={repo.logoUrl}
           alt={`${repo.name} badge`}
-          width={64}
-          height={64}
-          className="shrink-0 w-16 h-16 rounded-lg object-contain"
+          width={48}
+          height={48}
+          className="h-12 w-12 shrink-0 rounded object-contain"
         />
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2 mb-1.5">
-            <span
-              className={`text-xs px-2.5 py-1 rounded-full font-semibold uppercase tracking-wide border ${badge.className}`}
-            >
-              {badge.label}
-            </span>
-            <span className="text-xs text-content-muted">
-              {repo.cert}
-            </span>
-          </div>
-          <h3 className="text-lg sm:text-xl font-semibold text-content leading-snug group-hover:text-amber-700 dark:group-hover:text-amber-300 transition-colors">
-            {repo.name}
-          </h3>
-        </div>
-      </div>
-
-      <p className="relative text-sm sm:text-base leading-relaxed mb-5 text-gray-700 dark:text-gray-300">
-        {repo.blurb}
-      </p>
-
-      <div className="relative mb-5 flex-1">
-        <p className="font-mono text-[10px] font-semibold uppercase tracking-wider mb-2 text-amber-700 dark:text-amber-400">
-          <FontAwesomeIcon icon={faFolderTree} className="mr-1.5" />
-          Sections
-        </p>
-        <div className="flex flex-wrap gap-1.5">
-          {repo.sections.map((section) => (
-            <Link
-              key={section.slug}
-              href={`${repoHref}#${section.slug}`}
-              className="relative z-10 px-2.5 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-700 border border-divider hover:border-amber-400 hover:bg-amber-50 hover:text-amber-800 transition-colors dark:bg-gray-800 dark:text-gray-300 dark:hover:border-amber-500/50 dark:hover:bg-amber-500/5 dark:hover:text-amber-300"
-            >
-              {section.title}
+          <h3 className="flex flex-wrap items-baseline gap-x-3 text-[1.0625rem] font-semibold leading-snug text-content">
+            <Link href={repoHref} className="text-content hover:text-accent">
+              {repo.name}
             </Link>
-          ))}
+            <span className="text-sm font-normal text-content-subtle">
+              {STATUS_LABEL[repo.status]}, {repo.cert}
+            </span>
+          </h3>
+          <p className="mt-1.5 leading-relaxed text-content-muted">{repo.blurb}</p>
+          <p className="mt-3 text-sm leading-relaxed text-content-subtle">
+            <span className="text-content">Sections. </span>
+            {repo.sections.map((section, i) => (
+              <span key={section.slug}>
+                <Link href={`${repoHref}#${section.slug}`} className="text-content-subtle hover:text-content">
+                  {section.title}
+                </Link>
+                {i < repo.sections.length - 1 ? ", " : ""}
+              </span>
+            ))}
+          </p>
+          <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem]">
+            <Link href={repoHref} className="link">
+              Read notes
+            </Link>
+            <a href={repo.repoUrl} target="_blank" rel="noreferrer noopener" className="link">
+              GitHub
+            </a>
+          </p>
         </div>
       </div>
-
-      <div className="relative flex flex-wrap gap-3 items-center">
-        <Link
-          href={repoHref}
-          className={`relative z-10 ${buttonPrimary}`}
-        >
-          Read notes
-          <FontAwesomeIcon icon={faArrowRight} className="text-xs" />
-        </Link>
-        <a
-          href={repo.repoUrl}
-          target="_blank"
-          rel="noreferrer noopener"
-          className={`relative z-10 ${buttonSecondary}`}
-        >
-          <FontAwesomeIcon icon={faGithub} />
-          GitHub
-        </a>
-      </div>
-    </article>
+    </li>
   );
 }
 
@@ -163,45 +93,29 @@ export default function NotesPage() {
   const activeCount = NOTES_REPOS.filter((r) => r.status === "in-progress").length;
 
   return (
-    <div className="min-h-screen pt-20 sm:pt-24 pb-16 bg-surface">
-      <div className={containerShell("feature")}>
-        {/* Hero */}
-        <header className="mb-12 sm:mb-16">
-          <p className="font-mono text-xs font-semibold uppercase tracking-widest mb-3 text-amber-700 dark:text-amber-400">
-            <FontAwesomeIcon icon={faBookOpen} className="mr-2" />
-            Learning in public · {activeCount} active
+    <div className="min-h-screen bg-surface pb-24 pt-28 sm:pt-32">
+      <div className={containerShell("prose")}>
+        <header className="mb-14">
+          <p className="text-[0.9375rem] text-content-subtle">
+            Learning in public, {activeCount} active
           </p>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold leading-tight tracking-tight mb-5 text-content">
-            AppSec{" "}
-            <span className="font-mono text-amber-600 dark:text-amber-400">
-              Notes
-            </span>
+          <h1 className="font-display mt-2 text-4xl font-semibold tracking-tight text-content sm:text-5xl">
+            AppSec Notes
           </h1>
-          <p className="text-lg sm:text-xl leading-relaxed mb-6 text-gray-700 dark:text-gray-300">
+          <p className="mt-5 text-lg leading-relaxed text-content-muted">
             Public notes from every security course I&apos;m working through.
-            <span className="block mt-1 text-content-subtle">
-              One repo per course. Plain markdown, my own words, dated
-              commits.
-            </span>
+            One repo per course. Plain markdown, my own words, dated commits.
           </p>
-
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/#security-labs"
-              className={buttonSecondary}
-            >
+          <p className="mt-5 text-[0.9375rem]">
+            <Link href="/#security-labs" className="link">
               See hands-on labs
-              <FontAwesomeIcon icon={faArrowRight} className="text-xs" />
             </Link>
-          </div>
+          </p>
         </header>
 
-        {/* Why */}
-        <section className="mb-16">
-          <h2 className="font-mono text-sm font-semibold uppercase tracking-wide mb-4 text-amber-700 dark:text-amber-400">
-            Why public
-          </h2>
-          <div className="space-y-4 text-base sm:text-lg leading-relaxed text-gray-700 dark:text-gray-300">
+        <section className="mb-14 border-t border-divider pt-8">
+          <h2 className={sectionHeading}>Why public</h2>
+          <div className="mt-3 space-y-4 leading-relaxed text-content-muted">
             <p>
               If I think someone might actually read these, I take them more
               seriously. That&apos;s the whole point of doing it in public.
@@ -212,101 +126,66 @@ export default function NotesPage() {
             </p>
             <p>
               Lab writeups come from{" "}
-              <strong className="text-content">
-                authorized environments only
-              </strong>
+              <strong className="font-medium text-content">authorized environments only</strong>
               : course labs, PortSwigger Academy, HackTheBox, my own homelab.
               Never client work, never embargoed bug bounty findings.
             </p>
           </div>
         </section>
 
-        {/* Repos */}
-        <section className="mb-14">
-          <h2 className="font-mono text-sm font-semibold uppercase tracking-wide mb-2 text-amber-700 dark:text-amber-400">
-            Courses I&apos;m working through
-          </h2>
-          <p className="text-sm sm:text-base mb-8 text-gray-600 dark:text-gray-400">
-            One repo per course. Section chips link straight to that folder
-            on GitHub.
+        <section className="mb-14 border-t border-divider pt-8">
+          <h2 className={sectionHeading}>Courses I&apos;m working through</h2>
+          <p className="mt-1 text-[0.9375rem] text-content-subtle">
+            One repo per course. Section links jump to that part of the notes.
           </p>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 items-stretch">
+          <ul className="mt-2 divide-y divide-[var(--border)]">
             {NOTES_REPOS.map((repo) => (
-              <RepoCard key={repo.slug} repo={repo} />
+              <RepoRow key={repo.slug} repo={repo} />
             ))}
-          </div>
+          </ul>
         </section>
 
-        {/* Roadmap */}
-        <section className="mb-14">
-          <h2 className="font-mono text-sm font-semibold uppercase tracking-wide mb-4 text-amber-700 dark:text-amber-400">
-            Cert roadmap
-          </h2>
-          <div className="rounded-xl bg-white border border-gray-200 dark:bg-gray-800/50 dark:border-gray-700/80 p-5 sm:p-6">
-            <p className="text-sm sm:text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-5">
-              Course notes feed into cert prep. As I get closer to each exam
-              I&apos;ll spin up a dedicated prep repo so the commit history
-              stays focused.
-            </p>
-            <ul className="space-y-3">
-              {NOTES_ROADMAP.map((item) => {
-                const badge = ROADMAP_BADGE[item.status];
-                return (
-                  <li
-                    key={item.label}
-                    className="flex items-center gap-3 text-sm sm:text-base text-gray-700 dark:text-gray-300"
-                  >
-                    <span
-                      className={`text-xs px-2.5 py-1 rounded-full font-semibold uppercase tracking-wide border ${badge.className} shrink-0`}
-                    >
-                      {badge.label}
-                    </span>
-                    <span>{item.label}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </section>
-
-        {/* Further reading */}
-        <section className="border-t border-gray-200 dark:border-gray-700/70 pt-8">
-          <h2 className="font-mono text-sm font-semibold uppercase tracking-wide mb-4 text-amber-700 dark:text-amber-400">
-            Also on this site
-          </h2>
-          <ul className="space-y-2 text-sm sm:text-base">
-            <li>
-              <Link
-                href="/#security-labs"
-                className="text-amber-700 dark:text-amber-400 underline underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300"
+        <section className="mb-14 border-t border-divider pt-8">
+          <h2 className={sectionHeading}>Cert roadmap</h2>
+          <p className="mt-2 leading-relaxed text-content-muted">
+            Course notes feed into cert prep. As I get closer to each exam
+            I&apos;ll spin up a dedicated prep repo so the commit history
+            stays focused.
+          </p>
+          <ul className="mt-4 divide-y divide-[var(--border)] border-y border-divider">
+            {NOTES_ROADMAP.map((item) => (
+              <li
+                key={item.label}
+                className="flex items-baseline justify-between gap-4 py-2.5 text-[0.9375rem]"
               >
-                Security Labs
-              </Link>
+                <span className="text-content">{item.label}</span>
+                <span className="shrink-0 text-sm text-content-subtle">
+                  {ROADMAP_LABEL[item.status]}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="border-t border-divider pt-8">
+          <h2 className={sectionHeading}>Also on this site</h2>
+          <ul className="mt-3 space-y-2 leading-relaxed">
+            <li>
+              <Link href="/#security-labs" className="link">Security Labs</Link>
               <span className="text-content-subtle">
                 . Hands-on writeups from SANS Cyber Academy with real captures
                 and full methodology.
               </span>
             </li>
             <li>
-              <Link
-                href="https://llm-audit.luislozoya.com"
-                className="text-amber-700 dark:text-amber-400 underline underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300"
-              >
-                llm-audit
-              </Link>
+              <Link href="https://llm-audit.luislozoya.com" className="link">llm-audit</Link>
               <span className="text-content-subtle">
                 . Open-source Semgrep rule pack for OWASP LLM Top 10 in
                 TypeScript.
               </span>
             </li>
             <li>
-              <Link
-                href="/blog"
-                className="text-amber-700 dark:text-amber-400 underline underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300"
-              >
-                Blog
-              </Link>
+              <Link href="/blog" className="link">Blog</Link>
               <span className="text-content-subtle">
                 . Long-form posts on security tooling and what I&apos;ve
                 shipped.

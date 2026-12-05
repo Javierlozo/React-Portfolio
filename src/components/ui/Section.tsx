@@ -1,81 +1,91 @@
 import React from "react";
 
 /**
- * The shared home-page section shell. Every section used to hand-write the
- * same vertical rhythm and background pair, which meant a theme change had to
- * be made in eight places. Change it here instead.
+ * Layout primitives.
+ *
+ * The home page is laid out like a drawing sheet: every section is a row
+ * with its name in a narrow left column and the content in a reading column
+ * to the right. On phones the two stack. Inner pages use containerShell
+ * directly.
  */
 
-const SECTION_PAD = "py-12 sm:py-16 md:py-20";
-
-/**
- * Background tones. Alternating them marks where one section ends and the
- * next begins. `inverted` is dark in both themes: the `dark` class flips the
- * Tailwind dark: variants and the CSS tokens (see globals.css) inside it.
- */
-export const SECTION_TONE = {
-  base: "bg-[#FAFAF9] dark:bg-[#0B1220]",
-  alt: "bg-stone-100 border-y border-stone-200 dark:bg-[#131C2E] dark:border-white/5",
-  inverted: "dark bg-[#05080F] border-t border-amber-500/40 text-[var(--fg)]",
-} as const;
-
-export type SectionTone = keyof typeof SECTION_TONE;
-
-export const sectionClass = (tone: SectionTone = "base") =>
-  `${SECTION_PAD} ${SECTION_TONE[tone]}`;
-
-export const sectionShell = sectionClass();
+/** Outer frame width shared by the navbar, the home rows and the footer. */
+export const FRAME = "mx-auto w-full max-w-[68rem] px-5 sm:px-8";
 
 /** Container widths, named by intent rather than by number. */
 export const CONTAINER_WIDTH = {
   /** Tight column, forms and single-purpose panels. */
   narrow: "max-w-3xl",
-  /** Body copy. The default for text-led sections. */
-  prose: "max-w-4xl",
-  /** Feature blocks with code, cards or media alongside text. */
-  feature: "max-w-5xl",
-  /** Card and tile grids. */
-  grid: "max-w-6xl",
-  /** Full-bleed layouts that want the whole page measure. */
-  page: "max-w-7xl",
+  /** Body copy. The default for text-led pages. */
+  prose: "max-w-[46rem]",
+  /** Long-form pages with code, tables or media alongside text. */
+  feature: "max-w-[52rem]",
+  /** Index pages and grids. */
+  grid: "max-w-[68rem]",
+  /** Full measure. */
+  page: "max-w-[72rem]",
 } as const;
 
 export type ContainerWidth = keyof typeof CONTAINER_WIDTH;
 
 export const containerShell = (width: ContainerWidth = "prose") =>
-  `container mx-auto px-4 sm:px-6 md:px-8 ${CONTAINER_WIDTH[width]}`;
+  `mx-auto w-full px-5 sm:px-8 ${CONTAINER_WIDTH[width]}`;
+
+/**
+ * Background tones. Kept for pages that still ask for one; on the home page
+ * every row sits on the page background and a rule marks the boundary.
+ */
+export const SECTION_TONE = {
+  base: "bg-surface",
+  alt: "bg-surface",
+  inverted: "dark bg-surface text-content",
+} as const;
+
+export type SectionTone = keyof typeof SECTION_TONE;
 
 interface SectionProps {
   id?: string;
-  width?: ContainerWidth;
-  tone?: SectionTone;
-  /** Extra classes on the <section> itself. */
+  /** The row's name, shown in the left column. */
+  title: React.ReactNode;
+  /** One short line under the name: a count, a date, a scope. */
+  note?: React.ReactNode;
   className?: string;
-  /** Extra classes on the inner container. */
-  containerClassName?: string;
-  /** Set false when the component manages its own container (refs, motion). */
-  container?: boolean;
+  /** Let the content run past the reading measure (media, tables). */
+  wide?: boolean;
   children: React.ReactNode;
 }
 
 export default function Section({
   id,
-  width = "prose",
-  tone = "base",
+  title,
+  note,
   className = "",
-  containerClassName = "",
-  container = true,
+  wide = false,
   children,
 }: SectionProps) {
+  const headingId = id ? `${id}-heading` : undefined;
   return (
-    <section id={id} className={`${sectionClass(tone)} ${className}`.trim()}>
-      {container ? (
-        <div className={`${containerShell(width)} ${containerClassName}`.trim()}>
-          {children}
+    <section
+      id={id}
+      aria-labelledby={headingId}
+      className={`scroll-mt-20 ${className}`.trim()}
+    >
+      <div className={FRAME}>
+        <div className="grid gap-x-12 gap-y-5 border-t border-divider pt-8 pb-16 sm:pb-20 md:grid-cols-[10.5rem_minmax(0,1fr)]">
+          <header className="md:sticky md:top-24 md:self-start">
+            <h2
+              id={headingId}
+              className="font-display text-[1.0625rem] font-semibold leading-snug text-content"
+            >
+              {title}
+            </h2>
+            {note && (
+              <p className="mt-1 text-sm leading-snug text-content-subtle">{note}</p>
+            )}
+          </header>
+          <div className={`min-w-0 ${wide ? "" : "max-w-[44rem]"}`}>{children}</div>
         </div>
-      ) : (
-        children
-      )}
+      </div>
     </section>
   );
 }

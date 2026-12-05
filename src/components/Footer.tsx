@@ -1,99 +1,89 @@
-"use client";
 import React from "react";
-import { containerShell } from "./ui/Section";
 import Link from "next/link";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faLinkedinIn, faGithub } from "@fortawesome/free-brands-svg-icons";
-import BorderDrawButton from "./BorderDrawButton";
+import { FRAME } from "./ui/Section";
+import { PROFILE, formatMonthYear } from "../data/profile";
 
-const socialLink =
-  "p-3 min-w-[44px] min-h-[44px] flex items-center justify-center border-2 rounded-full transition-colors duration-300 hover:scale-110 border-gray-300 text-gray-600 hover:border-gray-900 hover:text-gray-900 dark:border-gray-600 dark:text-gray-300 dark:hover:border-white dark:hover:text-white";
+/**
+ * The footer is a title block, the boxed corner of an architectural drawing
+ * sheet that says who drew it, what it is, and which revision you hold. Luis
+ * trained and worked in architecture before software, so this is the one
+ * place the site says so in form instead of words.
+ */
+
+const cell = "border-divider p-4 sm:p-5";
+const label = "text-xs text-content-subtle";
+const linkCls = "text-content-muted hover:text-content";
+
+const SITE: { label: string; href: string }[] = [
+  { label: "Work", href: "/#llm-audit" },
+  { label: "Experience", href: "/#experience" },
+  { label: "Labs", href: "/#security-labs" },
+  { label: "Blog", href: "/blog" },
+  { label: "Notes", href: "/notes" },
+  { label: "Now", href: "/now" },
+  { label: "Red Team Lab", href: "/ai-playground" },
+  { label: "Privacy", href: "/privacy" },
+];
 
 export default function Footer() {
+  const year = new Date().getFullYear();
   return (
-    <footer className="py-12 sm:py-14 md:py-16 bg-surface">
-      <div className={containerShell("prose")}>
-        <div className="text-center">
-          <div className="mb-10 sm:mb-12">
-            <h4 className="text-xl font-light tracking-wide mb-6 text-content">
-              Let&apos;s Connect
-            </h4>
-
-            <div className="flex flex-col sm:flex-row flex-wrap justify-center items-center gap-3 sm:gap-4 mb-6 sm:mb-8 text-content-muted">
-              <BorderDrawButton as="a" href="/resume/Resume.pdf" download="Luis Javier Lozoya - Resume.pdf">
-                Download Resume
-              </BorderDrawButton>
-              <BorderDrawButton as="a" href="https://github.com/Javierlozo" target="_blank" rel="noopener noreferrer">
-                View Code on GitHub
-              </BorderDrawButton>
-              <BorderDrawButton as="a" href="/#security-labs">
-                See Security Labs
-              </BorderDrawButton>
-            </div>
-
-            <div className="flex justify-center gap-6 sm:gap-8">
-              <a
-                href="https://www.linkedin.com/in/luisjlozoya/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Visit Luis on LinkedIn"
-                className={socialLink}
-              >
-                <FontAwesomeIcon icon={faLinkedinIn} className="text-xl" />
-              </a>
-              <a
-                href="https://github.com/Javierlozo"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Visit Luis on GitHub"
-                className={socialLink}
-              >
-                <FontAwesomeIcon icon={faGithub} className="text-xl" />
-              </a>
-            </div>
+    <footer className="pb-10 pt-4">
+      <div className={FRAME}>
+        <div className="grid border border-gray-900 text-[0.9375rem] dark:border-gray-500 md:grid-cols-[1.25fr_1.35fr_1.1fr_0.75fr]">
+          <div className={`${cell} border-b md:border-b-0 md:border-r`}>
+            <p className={label}>Drawn by</p>
+            <p className="font-display mt-1 text-lg font-semibold leading-tight tracking-tight text-content">
+              {PROFILE.name}
+            </p>
+            <p className="mt-1 text-content-muted">Application Security Engineer</p>
+            <p className="text-content-muted">{PROFILE.location}</p>
           </div>
 
-          <nav
-            aria-label="Secondary"
-            className="flex flex-wrap justify-center gap-x-6 gap-y-2 mb-10 text-sm text-content-subtle"
-          >
-            <Link href="/#experience" className="hover:text-gray-900 dark:hover:text-white transition-colors">
-              Experience
-            </Link>
-            <Link href="/#portfolio" className="hover:text-gray-900 dark:hover:text-white transition-colors">
-              Portfolio
-            </Link>
-            <Link href="/notes" className="hover:text-gray-900 dark:hover:text-white transition-colors">
-              Notes
-            </Link>
-            <Link href="/blog" className="hover:text-gray-900 dark:hover:text-white transition-colors">
-              Blog
-            </Link>
-            <Link href="/now" className="hover:text-gray-900 dark:hover:text-white transition-colors">
-              Now
-            </Link>
-            <a
-              href="https://www.iberiatechsolutions.com/services"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-gray-900 dark:hover:text-white transition-colors"
-            >
-              IberiaTech Solutions
-            </a>
-            {/* The site keeps its own analytics, so the page saying what is
-                in them is owed rather than decorative, even now that the
-                answer is "no cookies, no IP". The footer is where a reader
-                looks for it. */}
-            <Link href="/privacy" className="hover:text-gray-900 dark:hover:text-white transition-colors">
-              Privacy
-            </Link>
+          <div className={`${cell} border-b md:border-b-0 md:border-r`}>
+            <p className={label}>Contact</p>
+            <ul className="mt-1 space-y-0.5">
+              <li>
+                <a href={`mailto:${PROFILE.email}`} className={`${linkCls} break-words`}>
+                  {PROFILE.email}
+                </a>
+              </li>
+              <li>
+                <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className={linkCls}>GitHub</a>
+              </li>
+              <li>
+                <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className={linkCls}>LinkedIn</a>
+              </li>
+              <li>
+                <a href={PROFILE.resume} target="_blank" rel="noopener" className={linkCls}>Resume (PDF)</a>
+              </li>
+            </ul>
+          </div>
+
+          <nav aria-label="Site" className={`${cell} border-b md:border-b-0 md:border-r`}>
+            <p className={label}>Sheets</p>
+            <ul className="mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5">
+              {SITE.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className={linkCls}>{l.label}</Link>
+                </li>
+              ))}
+            </ul>
           </nav>
 
-          <div className="w-24 h-px mx-auto mb-8 bg-gray-300 dark:bg-gray-700"></div>
-
-          <p className="text-sm tracking-wide text-content-muted">
-            © {new Date().getFullYear()} Luis Javier Lozoya. All rights reserved.
-          </p>
+          <div className={`${cell} flex flex-col justify-between gap-4`}>
+            <div>
+              <p className={label}>Revision</p>
+              <p className="mt-1 text-content">
+                <time dateTime={PROFILE.updated}>{formatMonthYear(PROFILE.updated)}</time>
+              </p>
+            </div>
+            <div>
+              <p className={label}>Feed</p>
+              <a href="/feed.xml" className={linkCls}>RSS</a>
+            </div>
+            <p className="text-xs text-content-subtle">© {year}</p>
+          </div>
         </div>
       </div>
     </footer>

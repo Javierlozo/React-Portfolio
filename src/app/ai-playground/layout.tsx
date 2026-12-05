@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "LLM Red Team Lab",
@@ -21,10 +21,6 @@ export const metadata: Metadata = {
   },
   alternates: { canonical: "https://www.luislozoya.com/ai-playground" },
   robots: { index: true, follow: true },
-};
-
-export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
 };
 
 export default function AiPlaygroundLayout({ children }: { children: React.ReactNode }) {

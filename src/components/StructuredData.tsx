@@ -1,7 +1,19 @@
+import { PROFILE } from "../data/profile";
+
 export default function StructuredData() {
-  const structuredData = {
-    "@context": "https://schema.org",
+  const person = {
     "@type": "Person",
+    "@id": "https://www.luislozoya.com/#person",
+    "email": "mailto:luis.lozoya.tech@gmail.com",
+    "homeLocation": {
+      "@type": "Place",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Charleston",
+        "addressRegion": "SC",
+        "addressCountry": "US"
+      }
+    },
     "name": "Luis Javier Lozoya",
     "jobTitle": "Software Engineer, Application Security",
     "description": "Software engineer focused on application and AI/LLM security in Charleston, SC. GIAC GCIH + GSEC + GFACT certified. I ship llm-audit, an OWASP LLM Top 10 static analyzer for TypeScript and JavaScript, and secure React, Next.js, and AWS applications.",
@@ -9,6 +21,7 @@ export default function StructuredData() {
     "image": "https://www.luislozoya.com/opengraph-image",
     "sameAs": [
       "https://github.com/Javierlozo",
+      "https://www.npmjs.com/package/llm-audit",
       "https://www.linkedin.com/in/luisjlozoya",
       "https://twitter.com/javierlozo"
     ],
@@ -136,6 +149,33 @@ export default function StructuredData() {
       "Coursera Full Stack Development Certificate",
       "System Administration Certificate",
       "TryHackMe Cybersecurity Certifications"
+    ]
+  };
+
+  // ProfilePage is Google's type for a page about one person; the Person
+  // sits inside it as mainEntity. llm-audit is listed as work they made.
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ProfilePage",
+        "@id": "https://www.luislozoya.com/#profile",
+        "url": "https://www.luislozoya.com",
+        "name": "Luis Javier Lozoya, Application Security Engineer",
+        "dateModified": PROFILE.updated,
+        "mainEntity": { "@id": "https://www.luislozoya.com/#person" }
+      },
+      person,
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "llm-audit",
+        "description": "Static analysis for TypeScript and JavaScript LLM applications. OWASP LLM Top 10 at commit time.",
+        "codeRepository": "https://github.com/Javierlozo/llm-audit",
+        "url": "https://llm-audit.luislozoya.com",
+        "programmingLanguage": ["TypeScript", "JavaScript"],
+        "license": "https://opensource.org/licenses/MIT",
+        "author": { "@id": "https://www.luislozoya.com/#person" }
+      }
     ]
   };
 

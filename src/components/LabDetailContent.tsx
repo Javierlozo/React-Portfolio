@@ -3,21 +3,6 @@ import React, { useState, useEffect } from "react";
 import { containerShell } from "./ui/Section";
 import Image from "next/image";
 import Link from "next/link";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faWrench,
-  faListCheck,
-  faLightbulb,
-  faDownload,
-  faBullseye,
-  faArrowLeft,
-  faArrowRight,
-  faExclamationTriangle,
-  faShieldAlt,
-  faChevronUp,
-  faSearch,
-  faImages,
-} from "@fortawesome/free-solid-svg-icons";
 import ImageLightbox from "./ImageLightbox";
 import AuthorBar from "./AuthorBar";
 import type { CybersecurityLab } from "../data/labs";
@@ -32,13 +17,15 @@ function getAdjacentLabs(currentId: number) {
   };
 }
 
-const sectionHeading =
-  "flex items-center gap-2 font-mono text-sm font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400";
+const sectionHeading = "font-display text-xl font-semibold tracking-tight text-content";
 
-const bodyText = "text-gray-600 dark:text-gray-300";
+const bodyText = "text-content-muted";
 
-const card =
-  "rounded-xl bg-white border border-gray-200 dark:bg-gray-800/50 dark:border-gray-700/80";
+const tint = "rounded-lg bg-accent-50 dark:bg-accent-500/10";
+
+/** Command block. Matches the llm-audit terminal on the home page. */
+const codeBlock =
+  "m-0 overflow-x-auto rounded-lg bg-[#16171B] p-4 font-mono text-[12px] leading-relaxed text-gray-100 ring-1 ring-black/5 dark:ring-white/10 sm:text-[13px]";
 
 export default function LabDetailContent({ lab }: { lab: CybersecurityLab }) {
   const [lightboxImage, setLightboxImage] = useState<{ src: string; alt?: string; caption?: string } | null>(null);
@@ -51,186 +38,149 @@ export default function LabDetailContent({ lab }: { lab: CybersecurityLab }) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const meta = [
+    lab.focus && { term: "Focus", detail: lab.focus },
+    lab.level && { term: "Level", detail: lab.level },
+    lab.date && { term: "Date", detail: lab.date },
+    lab.artifacts && { term: "Artifacts", detail: lab.artifacts },
+  ].filter(Boolean) as { term: string; detail: string }[];
+
   return (
-    <div className="min-h-screen pt-20 sm:pt-24 pb-12 sm:pb-16 bg-surface">
+    <div className="min-h-screen bg-surface pb-16 pt-28 sm:pt-32">
       <div className={containerShell("feature")}>
         <article className="w-full">
-          <Link
-            href="/#security-labs"
-            className="inline-flex items-center gap-2 text-sm font-medium mb-8 text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300"
-          >
-            <FontAwesomeIcon icon={faArrowLeft} /> See Security Labs
+          <Link href="/#security-labs" className="link text-[0.9375rem]">
+            All labs
           </Link>
 
-          <header className="mb-8 sm:mb-10">
-            {lab.course && (
-              <p className="text-sm font-medium mb-1 text-amber-700 dark:text-amber-400/80">
-                {lab.course}
-              </p>
-            )}
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight mb-4 text-content">
+          <header className="mb-10 mt-6">
+            {lab.course && <p className="text-[0.9375rem] text-content-subtle">{lab.course}</p>}
+            <h1 className="font-display mt-2 text-3xl font-semibold tracking-tight text-content sm:text-5xl">
               {lab.title}
             </h1>
-            {lab.role && (
-              <p className="text-sm mb-4 text-gray-500 dark:text-gray-300">{lab.role}</p>
+            {lab.role && <p className="mt-4 text-[0.9375rem] text-content-muted">{lab.role}</p>}
+
+            {meta.length > 0 && (
+              <dl className="mt-6 border-t border-divider text-[0.9375rem]">
+                {meta.map(({ term, detail }) => (
+                  <div key={term} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 border-b border-divider py-2.5">
+                    <dt className="text-content-subtle">{term}</dt>
+                    <dd className="tabular text-content">{detail}</dd>
+                  </div>
+                ))}
+              </dl>
             )}
-            <div className="mb-4">
+
+            <div className="mt-5">
               <Link
                 href={`${getLabPath(lab)}/print`}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors bg-amber-100 text-amber-800 hover:bg-amber-200 border border-amber-200 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-500/30 dark:border-amber-500/30"
+                className="inline-flex h-9 items-center rounded-md border border-gray-300 px-3 text-sm font-medium text-content transition-colors hover:border-gray-900 hover:text-content dark:border-gray-700 dark:hover:border-gray-300"
               >
                 Print command sheet
               </Link>
             </div>
-            {(lab.focus || lab.level || lab.date || lab.artifacts) && (
-              <div className="space-y-1 text-sm text-gray-500 dark:text-gray-300">
-                {lab.focus && <p><strong className="text-content-muted">Focus:</strong> {lab.focus}</p>}
-                {lab.level && <p><strong className="text-content-muted">Level:</strong> {lab.level}</p>}
-                {lab.date && <p><strong className="text-content-muted">Date:</strong> {lab.date}</p>}
-                {lab.artifacts && <p><strong className="text-content-muted">Artifacts:</strong> {lab.artifacts}</p>}
-              </div>
-            )}
           </header>
 
           {lab.tldr && lab.tldr.length > 0 && (
-            <div className="mb-10 p-4 sm:p-5 rounded-xl bg-white border border-divider dark:bg-gray-800/80">
-              <h2 className="text-sm font-bold uppercase tracking-wider mb-3 text-amber-700 dark:text-amber-400">
-                TL;DR
-              </h2>
-              <ul className="space-y-1.5">
+            <section className={`mb-10 p-5 ${tint}`}>
+              <h2 className="text-[0.9375rem] font-semibold text-content">TL;DR</h2>
+              <ul className="mt-2 space-y-1.5">
                 {lab.tldr.map((line, idx) => (
-                  <li key={idx} className="flex gap-2 text-sm text-gray-700 dark:text-gray-200">
-                    <span className="text-amber-500 shrink-0">•</span>
-                    <span>{line}</span>
+                  <li key={idx} className="relative pl-5 text-[0.9375rem] leading-relaxed text-content">
+                    <span aria-hidden className="absolute left-0 top-[0.7em] h-px w-2.5 bg-gray-400" />
+                    {line}
                   </li>
                 ))}
               </ul>
-            </div>
+            </section>
           )}
 
           {lab.skillsDemonstrated && lab.skillsDemonstrated.length > 0 && (
-            <div className="mb-10">
-              <h2 className="text-sm font-semibold uppercase tracking-wide mb-3 text-amber-700 dark:text-amber-400">
-                Skills demonstrated
-              </h2>
-              <div className="flex flex-wrap gap-2">
-                {lab.skillsDemonstrated.map((skill, idx) => (
-                  <span
-                    key={idx}
-                    className="text-xs px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div>
+            <section className="mb-10">
+              <h2 className="text-[0.9375rem] font-semibold text-content">Skills demonstrated</h2>
+              <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-content-muted">
+                {lab.skillsDemonstrated.join(", ")}
+              </p>
+            </section>
           )}
 
-          <div className="mb-10 p-3 sm:p-4 rounded-lg text-sm bg-gray-100 text-content-muted border border-divider dark:bg-gray-800/60">
-            <p className="flex items-start gap-2">
-              <FontAwesomeIcon icon={faShieldAlt} className="mt-0.5 shrink-0 text-amber-500/80" />
-              <span>
-                <strong className="text-gray-700 dark:text-gray-200">Note:</strong> Course-provided PCAPs and lab instructions are not shared. Only my own captures and sanitized notes are published.
-              </span>
-            </p>
-          </div>
+          <p className="mb-10 border-y border-divider py-3 text-sm text-content-subtle">
+            <span className="font-medium text-content-muted">Note. </span>
+            Course-provided PCAPs and lab instructions are not shared. Only my own captures and sanitized notes are published.
+          </p>
 
           {lab.whyThisMatters && (
-            <div className="mb-10 p-4 sm:p-5 rounded-xl bg-amber-50 dark:bg-amber-500/10">
-              <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide mb-2 text-amber-700 dark:text-amber-400">
-                <FontAwesomeIcon icon={faExclamationTriangle} />
-                Why this matters
-              </h2>
-              <p className="text-sm sm:text-base leading-relaxed text-gray-800 dark:text-gray-200">
-                {lab.whyThisMatters}
-              </p>
-            </div>
+            <section className={`mb-10 p-5 ${tint}`}>
+              <h2 className="text-[0.9375rem] font-semibold text-content">Why this matters</h2>
+              <p className="mt-2 leading-relaxed text-content">{lab.whyThisMatters}</p>
+            </section>
           )}
 
           <section className="mb-10">
-            <h2 className={`${sectionHeading} mb-3`}>
-              <FontAwesomeIcon icon={faBullseye} />
-              Context
-            </h2>
-            <p className={`text-sm sm:text-base leading-relaxed ${bodyText}`}>
-              {lab.context}
-            </p>
+            <h2 className={`${sectionHeading} mb-3`}>Context</h2>
+            <p className={`leading-relaxed ${bodyText}`}>{lab.context}</p>
           </section>
 
           <section className="mb-10">
-            <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide mb-3 text-gray-500 dark:text-gray-300">
-              <FontAwesomeIcon icon={faWrench} />
-              Tools used
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {lab.tools.map((tool) => (
-                <span
-                  key={tool}
-                  className="text-xs px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
-                >
-                  {tool}
-                </span>
-              ))}
-            </div>
+            <h2 className={`${sectionHeading} mb-3`}>Tools used</h2>
+            <p className="text-[0.9375rem] leading-relaxed text-content-muted">{lab.tools.join(", ")}</p>
           </section>
 
           <section className="mb-10">
-            <h2 className={`${sectionHeading} mb-4`}>
-              <FontAwesomeIcon icon={faListCheck} />
-              Steps taken
-            </h2>
+            <h2 className={`${sectionHeading} mb-4`}>Steps taken</h2>
             {lab.stepDetails && lab.stepDetails.length > 0 ? (
-              <div className="space-y-6">
+              <ol className="divide-y divide-[var(--border)] border-y border-divider">
                 {lab.stepDetails.map((s, idx) => (
-                  <div key={idx} className={`${card} p-4 sm:p-5 space-y-3`}>
-                    <h3 className="flex items-center gap-3 font-medium text-content">
-                      <span className="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold shrink-0 bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-500/20 dark:text-amber-400 dark:border-amber-500/40">
-                        {idx + 1}
-                      </span>
+                  <li key={idx} className="space-y-3 py-6">
+                    <h3 className="flex gap-3 font-semibold text-content">
+                      <span className="tabular w-6 shrink-0 text-content-subtle">{idx + 1}.</span>
                       {s.title}
                     </h3>
-                    <p className={`text-sm leading-relaxed ${bodyText}`}>{s.description}</p>
-                    {s.command && (
-                      <>
-                        <pre className="p-3 sm:p-4 rounded-lg text-xs sm:text-sm overflow-x-auto bg-gray-950 text-green-400">
-                          <code>{s.command.split("\n").map((line, i) => (
-                            <React.Fragment key={i}>
-                              <span className="text-gray-600 select-none">$ </span>{line}{i < s.command!.split("\n").length - 1 ? "\n" : ""}
-                            </React.Fragment>
-                          ))}</code>
-                        </pre>
-                        {s.commandBreakdown && (
-                          <div className="text-xs mt-2 space-y-0.5 text-gray-400 dark:text-gray-500">
-                            {s.commandBreakdown.split("\n").map((line, i) => {
-                              const [flag, ...desc] = line.split(":");
-                              return (
-                                <div key={i} className="flex gap-1.5">
-                                  <code className="shrink-0 font-medium text-emerald-700 dark:text-emerald-400/70">{flag.trim()}</code>
-                                  {desc.length > 0 && <span>{desc.join(":").trim()}</span>}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </>
-                    )}
-                    {s.screenshot && (
-                      <figure>
-                        <button
-                          type="button"
-                          onClick={() => setLightboxImage({ src: s.screenshot!, alt: s.title, caption: s.command ?? s.title })}
-                          title="Click to enlarge"
-                          className="block w-full text-left relative aspect-video max-w-2xl rounded-lg overflow-hidden border cursor-zoom-in hover:opacity-90 transition-opacity border-gray-300 dark:border-gray-600"
-                        >
-                          <Image src={s.screenshot} alt={s.title} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 672px" className="object-contain" />
-                        </button>
-                      </figure>
-                    )}
-                  </div>
+                    <div className="space-y-3 pl-9">
+                      <p className={`text-[0.9375rem] leading-relaxed ${bodyText}`}>{s.description}</p>
+                      {s.command && (
+                        <>
+                          <pre className={codeBlock}>
+                            <code>{s.command.split("\n").map((line, i) => (
+                              <React.Fragment key={i}>
+                                <span className="select-none text-gray-500">$ </span>{line}{i < s.command!.split("\n").length - 1 ? "\n" : ""}
+                              </React.Fragment>
+                            ))}</code>
+                          </pre>
+                          {s.commandBreakdown && (
+                            <dl className="space-y-0.5 text-sm text-content-subtle">
+                              {s.commandBreakdown.split("\n").map((line, i) => {
+                                const [flag, ...desc] = line.split(":");
+                                return (
+                                  <div key={i} className="flex gap-2">
+                                    <dt><code className="font-mono text-[0.8125rem] text-content">{flag.trim()}</code></dt>
+                                    {desc.length > 0 && <dd>{desc.join(":").trim()}</dd>}
+                                  </div>
+                                );
+                              })}
+                            </dl>
+                          )}
+                        </>
+                      )}
+                      {s.screenshot && (
+                        <figure>
+                          <button
+                            type="button"
+                            onClick={() => setLightboxImage({ src: s.screenshot!, alt: s.title, caption: s.command ?? s.title })}
+                            title="Click to enlarge"
+                            aria-label={`Enlarge screenshot: ${s.title}`}
+                            className="relative block aspect-video w-full max-w-2xl cursor-zoom-in overflow-hidden rounded-lg text-left ring-1 ring-black/10 transition-opacity hover:opacity-90 dark:ring-white/10"
+                          >
+                            <Image src={s.screenshot} alt={s.title} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 672px" className="object-contain" />
+                          </button>
+                        </figure>
+                      )}
+                    </div>
+                  </li>
                 ))}
-              </div>
+              </ol>
             ) : (
-              <ul className="list-disc list-inside space-y-1.5 text-sm">
+              <ul className="list-disc space-y-1.5 pl-5 text-[0.9375rem] marker:text-gray-400">
                 {lab.steps.map((step, idx) => (
                   <li key={idx} className={bodyText}>{step}</li>
                 ))}
@@ -240,49 +190,37 @@ export default function LabDetailContent({ lab }: { lab: CybersecurityLab }) {
 
           {lab.keyFindings && lab.keyFindings.length > 0 && (
             <section className="mb-10">
-              <h2 className={`${sectionHeading} mb-4`}>
-                <FontAwesomeIcon icon={faSearch} />
-                Key findings
-              </h2>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <h2 className={`${sectionHeading} mb-4`}>Key findings</h2>
+              <ul className={`space-y-2.5 p-5 ${tint}`}>
                 {lab.keyFindings.map((f, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3 sm:p-4 rounded-xl text-sm leading-relaxed bg-amber-50 text-gray-800 dark:bg-amber-500/10 dark:text-gray-200"
-                  >
+                  <li key={idx} className="relative pl-5 text-[0.9375rem] leading-relaxed text-content">
+                    <span aria-hidden className="absolute left-0 top-[0.7em] h-px w-2.5 bg-gray-400" />
                     {f}
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
           )}
 
           <section className="mb-10">
-            <h2 className={`${sectionHeading} mb-3`}>
-              <FontAwesomeIcon icon={faLightbulb} />
-              Outcome / Lessons learned
-            </h2>
-            <p className={`text-sm sm:text-base leading-relaxed mb-4 ${bodyText}`}>
-              {lab.outcome}
-            </p>
+            <h2 className={`${sectionHeading} mb-3`}>Outcome and lessons learned</h2>
+            <p className={`mb-4 leading-relaxed ${bodyText}`}>{lab.outcome}</p>
             {lab.nextStepsInProduction && (
-              <p className="text-sm sm:text-base leading-relaxed italic mb-4 text-amber-900/90 dark:text-amber-200/90">
-                {lab.nextStepsInProduction}
+              <p className="mb-4 leading-relaxed text-content">
+                <span className="font-medium">In production. </span>
+                <span className="text-content-muted">{lab.nextStepsInProduction}</span>
               </p>
             )}
           </section>
 
           {lab.securityControlsRelevant && lab.securityControlsRelevant.length > 0 && (
-            <section className="mb-10 p-4 sm:p-5 rounded-xl bg-green-50 dark:bg-green-500/5">
-              <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide mb-3 text-green-700 dark:text-green-400">
-                <FontAwesomeIcon icon={faShieldAlt} />
-                Security controls relevant
-              </h2>
+            <section className="mb-10">
+              <h2 className={`${sectionHeading} mb-3`}>Security controls relevant</h2>
               <ul className="space-y-2">
                 {lab.securityControlsRelevant.map((control, idx) => (
-                  <li key={idx} className={`flex items-start gap-2 text-sm ${bodyText}`}>
-                    <span className="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 bg-green-700 dark:bg-green-400" />
-                    <span className="leading-relaxed">{control}</span>
+                  <li key={idx} className={`relative pl-5 text-[0.9375rem] leading-relaxed ${bodyText}`}>
+                    <span aria-hidden className="absolute left-0 top-[0.7em] h-px w-2.5 bg-gray-400" />
+                    {control}
                   </li>
                 ))}
               </ul>
@@ -291,13 +229,10 @@ export default function LabDetailContent({ lab }: { lab: CybersecurityLab }) {
 
           {lab.takeaway && lab.takeaway.length > 0 && (
             <section className="mb-10">
-              <h2 className={`${sectionHeading} mb-4`}>
-                <FontAwesomeIcon icon={faLightbulb} />
-                What I took away from this
-              </h2>
+              <h2 className={`${sectionHeading} mb-4`}>What I took away from this</h2>
               <div className="space-y-4">
                 {lab.takeaway.map((paragraph, idx) => (
-                  <p key={idx} className={`text-sm sm:text-base leading-relaxed ${bodyText}`}>
+                  <p key={idx} className={`leading-relaxed ${bodyText}`}>
                     {paragraph}
                   </p>
                 ))}
@@ -311,9 +246,8 @@ export default function LabDetailContent({ lab }: { lab: CybersecurityLab }) {
                 href={lab.reportDownloadLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border transition-colors border-amber-600 text-amber-700 hover:bg-amber-50 dark:border-amber-500/60 dark:text-amber-400 dark:hover:bg-amber-500/10"
+                className="inline-flex h-10 items-center rounded-md border border-gray-300 px-4 text-[0.9375rem] font-medium text-content transition-colors hover:border-gray-900 hover:text-content dark:border-gray-700 dark:hover:border-gray-300"
               >
-                <FontAwesomeIcon icon={faDownload} />
                 {lab.reportDownloadLabel ?? "Download report"}
               </a>
             </section>
@@ -321,21 +255,19 @@ export default function LabDetailContent({ lab }: { lab: CybersecurityLab }) {
 
           {lab.screenshots && lab.screenshots.length > 0 && (
             <section className="mb-10">
-              <h2 className={`${sectionHeading} mb-4`}>
-                <FontAwesomeIcon icon={faImages} />
-                Evidence gallery
-              </h2>
-              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2">
+              <h2 className={`${sectionHeading} mb-4`}>Evidence gallery</h2>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
                 {lab.screenshots.map((shot, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => setLightboxImage({ src: shot.src, alt: shot.alt, caption: shot.caption })}
                     title={shot.alt ?? `Screenshot ${idx + 1}`}
-                    className="relative aspect-video rounded-lg overflow-hidden border cursor-zoom-in hover:opacity-80 transition-opacity border-gray-300 dark:border-gray-700"
+                    aria-label={`Enlarge screenshot ${idx + 1}${shot.alt ? `: ${shot.alt}` : ""}`}
+                    className="relative aspect-video cursor-zoom-in overflow-hidden rounded-md ring-1 ring-black/10 transition-opacity hover:opacity-80 dark:ring-white/10"
                   >
-                    <Image src={shot.src} alt={shot.alt ?? `Screenshot ${idx + 1}`} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" className="object-cover" />
-                    <span className="absolute bottom-0 left-0 right-0 text-[10px] text-center py-0.5 font-medium bg-black/50 text-white dark:bg-black/70 dark:text-gray-300">
+                    <Image src={shot.src} alt={shot.alt ?? `Screenshot ${idx + 1}`} fill sizes="(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 20vw" className="object-cover" />
+                    <span className="tabular absolute bottom-1 left-1 rounded bg-black/60 px-1 text-[10px] text-white">
                       {idx + 1}
                     </span>
                   </button>
@@ -346,32 +278,25 @@ export default function LabDetailContent({ lab }: { lab: CybersecurityLab }) {
 
           {(prev || next) && (
             <nav
-              className={`mt-12 pt-8 border-t flex items-stretch gap-4 border-divider ${ prev && next ? "justify-between" : next ? "justify-end" : "justify-start" }`}
+              aria-label="More labs"
+              className={`mt-12 flex items-stretch gap-4 border-t border-divider pt-8 ${prev && next ? "justify-between" : next ? "justify-end" : "justify-start"}`}
             >
               {prev && (
                 <Link
                   href={getLabPath(prev)}
-                  className="group flex flex-col gap-1 text-left max-w-[45%] text-content-subtle hover:text-amber-700 dark:hover:text-amber-400"
+                  className="group flex max-w-[45%] flex-col gap-1 text-left text-content hover:text-content"
                 >
-                  <span className="text-xs uppercase tracking-wider font-medium flex items-center gap-1">
-                    <FontAwesomeIcon icon={faArrowLeft} className="text-[10px]" /> Previous lab
-                  </span>
-                  <span className="text-sm font-medium text-gray-800 group-hover:text-amber-800 dark:text-gray-200 dark:group-hover:text-amber-300">
-                    {prev.title}
-                  </span>
+                  <span className="text-sm text-content-subtle">Previous lab</span>
+                  <span className="text-[0.9375rem] font-medium group-hover:text-accent">{prev.title}</span>
                 </Link>
               )}
               {next && (
                 <Link
                   href={getLabPath(next)}
-                  className="group flex flex-col gap-1 text-right max-w-[45%] ml-auto text-content-subtle hover:text-amber-700 dark:hover:text-amber-400"
+                  className="group ml-auto flex max-w-[45%] flex-col gap-1 text-right text-content hover:text-content"
                 >
-                  <span className="text-xs uppercase tracking-wider font-medium flex items-center gap-1 justify-end">
-                    Next lab <FontAwesomeIcon icon={faArrowRight} className="text-[10px]" />
-                  </span>
-                  <span className="text-sm font-medium text-gray-800 group-hover:text-amber-800 dark:text-gray-200 dark:group-hover:text-amber-300">
-                    {next.title}
-                  </span>
+                  <span className="text-sm text-content-subtle">Next lab</span>
+                  <span className="text-[0.9375rem] font-medium group-hover:text-accent">{next.title}</span>
                 </Link>
               )}
             </nav>
@@ -393,10 +318,12 @@ export default function LabDetailContent({ lab }: { lab: CybersecurityLab }) {
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="fixed bottom-6 right-6 z-50 w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition-colors bg-amber-600 text-white hover:bg-amber-700 dark:bg-amber-500/90 dark:text-gray-900 dark:hover:bg-amber-400"
+          className="fixed bottom-[4.25rem] right-5 z-50 inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 bg-surface-elevated text-content-muted transition-colors hover:border-gray-900 hover:text-content dark:border-gray-700 dark:hover:border-gray-300"
           aria-label="Back to top"
         >
-          <FontAwesomeIcon icon={faChevronUp} />
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" />
+          </svg>
         </button>
       )}
     </div>

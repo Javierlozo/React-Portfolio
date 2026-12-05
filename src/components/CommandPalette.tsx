@@ -24,12 +24,14 @@ const FILTERS: { key: Kind | "all"; label: string }[] = [
   { key: "page", label: "Pages" },
 ];
 
+// One neutral badge for every kind: the label already says which it is.
+const BADGE = "bg-gray-100 text-content-muted dark:bg-gray-800";
 const KIND_BADGE: Record<Kind, string> = {
-  lab: "bg-amber-500/10 text-amber-500",
-  writing: "bg-violet-500/10 text-violet-400",
-  note: "bg-sky-500/10 text-sky-400",
-  page: "bg-sky-500/10 text-sky-400",
-  section: "bg-emerald-500/10 text-emerald-400",
+  lab: BADGE,
+  writing: BADGE,
+  note: BADGE,
+  page: BADGE,
+  section: BADGE,
 };
 
 /** Lets any component open the palette: window.dispatchEvent(new Event(OPEN_EVENT)) */
@@ -173,7 +175,7 @@ export default function CommandPalette({ docs = [] }: { docs?: SearchDoc[] }) {
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: -8, opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className="relative w-full max-w-xl rounded-xl overflow-hidden border shadow-2xl bg-white/95 border-gray-200 text-gray-900 dark:bg-gray-900/95 dark:border-gray-800 dark:text-gray-100"
+            className="relative w-full max-w-xl rounded-xl overflow-hidden border shadow-2xl bg-surface-elevated border-divider text-content"
           >
             <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-800">
               <input
@@ -227,7 +229,7 @@ export default function CommandPalette({ docs = [] }: { docs?: SearchDoc[] }) {
                     }`}
                   >
                     <span className="flex items-center gap-2 min-w-0">
-                      <span className={`text-[10px] font-mono uppercase tracking-widest px-1.5 py-0.5 rounded shrink-0 ${KIND_BADGE[it.kind]}`}>
+                      <span className={`text-xs px-1.5 py-0.5 rounded shrink-0 ${KIND_BADGE[it.kind]}`}>
                         {it.kind}
                       </span>
                       <span className="truncate">{it.label}</span>
