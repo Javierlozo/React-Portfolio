@@ -69,8 +69,8 @@ export default function LlmAuditFeature() {
         {[
           ["Scanned", "21 repos, 29,454 files"],
           ["Matches", "193"],
-          ["Confirmed", "135 (70%), in 9 of the 21 repos"],
-          ["Missed", "40 of the 58 false positives were streams outside a request handler, like agent loops and eval scripts"],
+          ["Confirmed", "78 (40%), in 8 of the 21 repos"],
+          ["Missed", "94 of the 115 false positives came from the streaming rule: apps that cancel upstream calls somewhere the rule does not look"],
           ["Installs", "8,195 npm downloads since April 2026"],
         ].map(([term, detail]) => (
           <div key={term} className="grid grid-cols-[7rem_minmax(0,1fr)] gap-4 border-b border-divider py-2.5">

@@ -33,7 +33,7 @@ const LAST_UPDATED = "December 2026";
 
 const WORKING_ON = [
   "Shipped ASI Index, a vulnerability index for the AI stack: 431 notices across 100 watched products, classified against the OWASP Agentic Top 10. Website live, iOS app in App Review.",
-  "Tuning llm-audit against real code. I ran v0.11 on 21 open-source TypeScript LLM apps: 193 matches, 135 confirmed. 40 of the 58 false positives came from one rule, streams outside a request handler.",
+  "Tuning llm-audit against real code. I ran v0.11 on 21 open-source TypeScript LLM apps: 193 matches, 78 confirmed. 94 of the 115 false positives came from one rule, the streaming check.",
   "Published the Gray Swan Arena write-up: how a live AI sales agent wrote a binding $1 offer, and what it means for teams shipping tool-using agents.",
   "PortSwigger BSCP prep, exam in January 2027. Web pentesting is a skill I keep sharp, not my identity.",
   "Studying for AWS Security Specialty (SCS-C03, target Q1 2027). IAM least-privilege, CloudTrail detection, and Cognito hardening against enumeration.",
