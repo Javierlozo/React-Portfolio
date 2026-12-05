@@ -3,21 +3,21 @@ import React, { useEffect, useRef, useState } from "react";
 import Image, { StaticImageData } from "next/image";
 import Section from "./ui/Section";
 
-import lessUSA from "@/src/assets/pictures/Less1.png";
-import querri from "@/src/assets/pictures/querri1.png";
-import cursorRules from "@/src/assets/pictures/cursor-rules.png";
-import gseay from "@/src/assets/pictures/gseay.png";
-import africanxt from "@/src/assets/pictures/app.africanxt.com_.png";
-import iberiatech from "@/src/assets/pictures/iberiatech.png";
-import web3 from "@/src/assets/pictures/langchain.png";
-import shopEssentialshub from "@/src/assets/pictures/shopessentials.png";
-import talentagent from "@/src/assets/pictures/TalentAgent.png";
-import tinta from "@/src/assets/pictures/tinta.png";
-import fiveBlasts from "@/src/assets/pictures/fiveblasts.jpg";
-import standshot from "@/src/assets/pictures/standshot.jpg";
-import aiPlayground from "@/src/assets/pictures/llm2.png";
-import grayswan from "@/src/assets/pictures/grayswan.png";
-import asiIndex from "@/src/assets/pictures/asiindex.jpg";
+import lessUSA from "@/src/assets/pictures/Less1.webp";
+import querri from "@/src/assets/pictures/querri1.webp";
+import cursorRules from "@/src/assets/pictures/cursor-rules.webp";
+import gseay from "@/src/assets/pictures/gseay.webp";
+import africanxt from "@/src/assets/pictures/app.africanxt.com_.webp";
+import iberiatech from "@/src/assets/pictures/iberiatech.webp";
+import web3 from "@/src/assets/pictures/langchain.webp";
+import shopEssentialshub from "@/src/assets/pictures/shopessentials.webp";
+import talentagent from "@/src/assets/pictures/TalentAgent.webp";
+import tinta from "@/src/assets/pictures/tinta.webp";
+import fiveBlasts from "@/src/assets/pictures/fiveblasts.webp";
+import standshot from "@/src/assets/pictures/standshot.webp";
+import aiPlayground from "@/src/assets/pictures/llm2.webp";
+import grayswan from "@/src/assets/pictures/grayswan.webp";
+import asiIndex from "@/src/assets/pictures/asiindex.webp";
 
 type Category = "security" | "other";
 

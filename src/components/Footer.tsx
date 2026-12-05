@@ -95,7 +95,7 @@ export default function Footer() {
           <div className={`${cell} flex flex-col justify-between gap-4`}>
             <div>
               <p className={label}>Revision</p>
-              <p className="mt-1 text-content">
+              <p className="mt-1 text-accent">
                 <time dateTime={PROFILE.updated}>{formatMonthYear(PROFILE.updated)}</time>
               </p>
             </div>

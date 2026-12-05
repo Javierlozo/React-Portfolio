@@ -3,11 +3,11 @@ import Image, { StaticImageData } from "next/image";
 import Section from "./ui/Section";
 import { learningPath } from "@/src/data/learningPath";
 
-import gcih from "@/src/assets/certifications/GCIH.png";
-import gsec from "@/src/assets/certifications/GSEC.png";
-import gfact from "@/src/assets/certifications/GFACT.png";
-import sysadmin from "@/src/assets/certifications/System Adm.png";
-import introAi from "@/src/assets/certifications/Coursera.png";
+import gcih from "@/src/assets/certifications/GCIH.webp";
+import gsec from "@/src/assets/certifications/GSEC.webp";
+import gfact from "@/src/assets/certifications/GFACT.webp";
+import sysadmin from "@/src/assets/certifications/system-admin.webp";
+import introAi from "@/src/assets/certifications/Coursera.webp";
 
 interface Cert {
   title: string;

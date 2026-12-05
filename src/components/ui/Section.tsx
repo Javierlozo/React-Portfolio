@@ -80,7 +80,7 @@ export default function Section({
               {title}
             </h2>
             {note && (
-              <p className="mt-1 text-sm leading-snug text-content-subtle">{note}</p>
+              <p className="mt-1 text-sm leading-snug text-accent">{note}</p>
             )}
           </header>
           <div className={`min-w-0 ${wide ? "" : "max-w-[44rem]"}`}>{children}</div>

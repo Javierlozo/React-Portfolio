@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import photo from "@/src/assets/pictures/Photo-127.jpg";
+import photo from "@/src/assets/pictures/Photo-127.webp";
 
 // Shown at the end of lab and note pages. Most visitors land on those pages
 // from search, so this is where they learn who wrote them.
