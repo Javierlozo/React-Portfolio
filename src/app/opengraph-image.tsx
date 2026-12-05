@@ -9,7 +9,7 @@ const MUTED = "#4E535C";
 const SUBTLE = "#6A6F79";
 const RULE = "#E2E4E7";
 const PAPER = "#FAFAFB";
-const ACCENT = "#2840B4";
+const ACCENT = "#A65E0A";
 
 // The card in a link preview: name, role, and the same title block the site
 // footer uses, so the preview and the page look like one thing.

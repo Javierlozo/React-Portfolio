@@ -23,7 +23,8 @@ title block are the memorable parts. Everything else stays quiet.
 
 ## 2. Color (`src/styles/globals.css`, `tailwind.config.js`)
 
-Graphite and paper, one cyanotype blue (the color of a blueprint).
+Graphite and paper, one orange: the dot in the LL logo (`#E39840`). On a
+drawing sheet it is the markup pen.
 Light is the designed default; the theme follows the system setting until the
 reader toggles it.
 
@@ -36,13 +37,19 @@ reader toggles it.
 | Text subtle | `--text-subtle` | `#6A6F79` | `#8C919B` |
 | Rule | `--border` | `#E2E4E7` | `#2C2F35` |
 | Link underline | `--underline` | `#A0A4AC` | `#5C616B` |
-| Accent | `--accent` | `#2840B4` | `#8FA2F3` |
+| Accent | `--accent` | `#A65E0A` | `#E39840` |
 
 - Tailwind `gray` is overridden with a neutral ramp so raw `gray-*` classes
-  match the tokens. Tailwind `accent-50..950` is the cyanotype ramp (the old
-  `amber-*` classes were renamed to it).
-- Accent is for OWASP IDs, focus rings, link hover and the Fit Check meter.
-  Not for fills or decoration.
+  match the tokens. Tailwind `accent-50..950` is the orange ramp; `accent-400`
+  is the logo orange itself.
+- Light mode uses `#A65E0A`, a darker shade of the logo hue, so accent text
+  passes contrast (4.8:1). Dark mode uses the logo orange (7.8:1). Decorative
+  marks (the dot after the hero name) use `accent-400` in both themes.
+- Accent marks annotation, never fills or decoration: section notes, OWASP IDs,
+  drawing keynotes and lit paths, the footer revision date, link hover, focus
+  rings and the Fit Check meter. Section titles stay ink.
+- The blueprint grid is neutral graphite, not orange.
+- The navbar carries the LL mark (`/light.png`, `/dark.png`) before the name.
 - Primary buttons are ink (`gray-900`, inverted in dark), not accent.
 - Red and green only for error and success states.
 

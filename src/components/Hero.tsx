@@ -1,6 +1,6 @@
 import React from "react";
 import Image from "next/image";
-import photo from "@/src/assets/pictures/Photo-127.jpg";
+import photo from "@/src/assets/pictures/Photo-127.webp";
 import { FRAME } from "./ui/Section";
 import { buttonPrimary, buttonSecondary } from "./ui/button";
 import CopyButton from "./ui/CopyButton";
@@ -64,6 +64,8 @@ export default function Hero() {
 
         <h1 className="font-display mt-8 text-[2.75rem] font-semibold leading-[0.98] tracking-[-0.03em] text-content sm:text-[4.25rem] lg:text-[5.5rem]">
           Luis Javier Lozoya
+          {/* The dot from the LL logo, in its exact orange. Decorative. */}
+          <span aria-hidden className="text-accent-400">.</span>
         </h1>
 
         <div className="mt-10 grid gap-x-16 gap-y-10 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">

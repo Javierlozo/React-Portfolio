@@ -41,20 +41,20 @@ module.exports = {
           muted: 'var(--text-muted)',
           subtle: 'var(--text-subtle)',
         },
-        // Cyanotype blue, the only accent. The numeric ramp is for tints
-        // and callouts; DEFAULT follows the theme.
+        // Logo orange, the only accent. 400 is the logo dot itself. The
+        // numeric ramp is for tints and callouts; DEFAULT follows the theme.
         accent: {
-          50: '#EEF1FD',
-          100: '#DDE3FB',
-          200: '#BCC8F7',
-          300: '#9AACF3',
-          400: '#7F93F0',
-          500: '#4F66E0',
-          600: '#3249D3',
-          700: '#2840B4',
-          800: '#233690',
-          900: '#1F2F6E',
-          950: '#141D45',
+          50: '#FDF5EB',
+          100: '#FBE8D1',
+          200: '#F6CF9F',
+          300: '#EFB46C',
+          400: '#E39840',
+          500: '#CC7F25',
+          600: '#A65E0A',
+          700: '#874B0B',
+          800: '#6B3C0E',
+          900: '#57320F',
+          950: '#321A06',
           DEFAULT: 'var(--accent)',
           soft: 'var(--accent-soft)',
           warm: 'var(--accent-warm)',

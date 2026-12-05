@@ -168,8 +168,14 @@ export default function Navbar() {
         <Link
           href="/"
           onClick={onWordmark}
-          className="font-display text-[0.9375rem] font-semibold tracking-tight text-content hover:text-content"
+          className="font-display flex items-center gap-2.5 text-[0.9375rem] font-semibold tracking-tight text-content hover:text-content"
         >
+          {/* The LL mark. Two files because the letters invert with the theme;
+              alt is empty since the name sits right next to it. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/light.png" alt="" width={25} height={22} className="h-[22px] w-auto dark:hidden" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/dark.png" alt="" width={25} height={22} className="hidden h-[22px] w-auto dark:block" />
           Luis Javier Lozoya
         </Link>
 
