@@ -35,7 +35,7 @@ export default function About() {
           My security path started with the SANS Cyber Academy scholarship,
           which got me the{" "}
           <span className="text-content">GIAC GFACT, GSEC, and GCIH certifications</span>.
-          PortSwigger BSCP exam is set for January 2027, then AWS Security
+          PortSwigger BSCP exam is set for March 2027, then AWS Security
           Specialty (SCS-C03) right after. The focus from here is AI and LLM
           security plus cloud security engineering.
         </p>
