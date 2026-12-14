@@ -21,7 +21,6 @@ const SITE: { label: string; href: string }[] = [
   { label: "Blog", href: "/blog" },
   { label: "Notes", href: "/notes" },
   { label: "Now", href: "/now" },
-  { label: "Red Team Lab", href: "/ai-playground" },
   { label: "Privacy", href: "/privacy" },
 ];
 

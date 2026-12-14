@@ -24,7 +24,6 @@ const LINKS: NavLink[] = [
 const MOBILE_EXTRA: NavLink[] = [
   { label: "Credentials", id: "certifications" },
   { label: "Fit Check", id: "fit-check" },
-  { label: "LLM Red Team Lab", href: "/ai-playground" },
   { label: "AppSec Notes", href: "/notes" },
   { label: "Blog", href: "/blog" },
   { label: "Now", href: "/now" },

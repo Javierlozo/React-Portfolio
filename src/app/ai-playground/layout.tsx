@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     type: "article",
   },
   alternates: { canonical: "https://www.luislozoya.com/ai-playground" },
-  robots: { index: true, follow: true },
+  robots: { index: false, follow: false },
 };
 
 export default function AiPlaygroundLayout({ children }: { children: React.ReactNode }) {

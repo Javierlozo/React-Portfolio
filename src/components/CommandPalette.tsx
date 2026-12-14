@@ -105,7 +105,6 @@ export default function CommandPalette({ docs = [] }: { docs?: SearchDoc[] }) {
       { id: "blog", label: "Blog", kind: "page", hint: "↵ open", action: goto("/blog") },
       { id: "notes", label: "AppSec Notes", kind: "page", hint: "↵ open", action: goto("/notes") },
       { id: "llm-audit-page", label: "llm-audit", kind: "page", hint: "↵ open", action: goto("/llm-audit") },
-      { id: "ai-playground", label: "LLM Red Team Lab", kind: "page", hint: "↵ open", action: goto("/ai-playground") },
       { id: "now", label: "Now", kind: "page", hint: "↵ open", action: goto("/now") },
       { id: "cheatsheet", label: "GSEC Cheatsheet", kind: "page", hint: "↵ open", action: goto("/labs/cheatsheet") },
       { id: "resume", label: "Download Resume", kind: "page", hint: "↵ open", action: () => {

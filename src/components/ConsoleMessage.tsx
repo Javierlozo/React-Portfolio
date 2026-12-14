@@ -17,7 +17,7 @@ export default function ConsoleMessage() {
       titleStyle
     );
     console.log(
-      "%cBUILT  %cllm-audit (npm) · /labs · /ai-playground (red team lab, in progress)",
+      "%cBUILT  %cllm-audit (npm) · /labs",
       labelStyle,
       textStyle
     );

@@ -25,7 +25,6 @@ Resume: ${SITE}${PROFILE.resume}
 ## Work
 
 - [llm-audit](https://llm-audit.luislozoya.com): Semgrep-based static analysis for LLM apps in TypeScript and JavaScript, 12 rules mapped to the OWASP LLM Top 10. npm i -D llm-audit
-- [LLM Red Team Lab](${SITE}/ai-playground): reproducible prompt-injection research mapped to OWASP LLM Top 10 and MITRE ATLAS
 - [Projects and experience](${SITE}/#portfolio)
 
 ## Writing

@@ -15,7 +15,6 @@ import talentagent from "@/src/assets/pictures/TalentAgent.webp";
 import tinta from "@/src/assets/pictures/tinta.webp";
 import fiveBlasts from "@/src/assets/pictures/fiveblasts.webp";
 import standshot from "@/src/assets/pictures/standshot.webp";
-import aiPlayground from "@/src/assets/pictures/llm2.webp";
 import grayswan from "@/src/assets/pictures/grayswan.webp";
 import asiIndex from "@/src/assets/pictures/asiindex.webp";
 
@@ -65,24 +64,6 @@ const PROJECTS: Project[] = [
     outcome:
       "Website live and indexed, one prerendered page per notice, product, and rule. iOS 1.0 submitted with free KEV push alerts and a Pro subscription verified server-side: an Edge Function checks Apple's x5c certificate chain and ES256 signature before granting anything. Before launch: rate limits on every public write, CI actions pinned to commit SHAs, security headers on every route.",
     role: "Solo build: product registry, CWE-to-ASI mappings, ingestion workers, site, app, backend",
-  },
-  {
-    id: 20,
-    category: "security",
-    title: "LLM Red Team Lab: Prompt-Injection Research (2026, in progress)",
-    description:
-      "Reproducible red-team study of prompt-injection techniques mapped to OWASP LLM Top 10 and MITRE ATLAS, tested across frontier and budget-tier models via Vercel AI Gateway. Three attacks seeded so far, across LLM01, LLM02, and LLM08.",
-    techStack: ["OWASP LLM Top 10", "MITRE ATLAS", "Vercel AI Gateway", "Next.js", "TypeScript"],
-    image: aiPlayground,
-    liveLink: "/ai-playground",
-    featured: true,
-    problem:
-      "Production LLM features ship with informal defenses. Whether they hold up under structured attack chains is mostly anecdote, with no published, reproducible matrix of attack vs. model vs. mitigation in the open TS/JS ecosystem.",
-    approach:
-      "Catalog prompt-injection techniques mapped to OWASP LLM Top 10 and MITRE ATLAS. Run each attack across frontier and budget-tier models via Vercel AI Gateway. Pin model IDs and commit prompts to source so every result is reproducible. Each attack ships paired with a defensive mitigation.",
-    outcome:
-      "Live at /ai-playground with three seeded attacks: instruction override (LLM01), PII exfiltration via storytelling (LLM02), and system prompt extraction via summary (LLM08). Next: the attack vs. model vs. mitigation matrix, transcripts, and a live sandbox.",
-    role: "Solo security research: attack design, evaluation harness, mitigation patterns, writeups",
   },
   {
     id: 21,

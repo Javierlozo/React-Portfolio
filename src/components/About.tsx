@@ -16,10 +16,9 @@ export default function About() {
       <div className="space-y-5 text-[1.0625rem] leading-[1.7] text-content-muted">
         <p>
           These days, most of my work lives where shipping software meets
-          breaking it. Right now I&apos;m running a{" "}
-          <a href="/ai-playground" className="link">prompt-injection lab</a>{" "}
-          against a chatbot I built, testing how well the usual defenses hold
-          up under realistic attack patterns. That work fed into{" "}
+          breaking it. I built a prompt-injection lab against a chatbot of my
+          own to test how well the usual defenses hold up under realistic
+          attack patterns. That work fed into{" "}
           <a href="#llm-audit" className="link">llm-audit</a>, an OWASP LLM
           Top 10 static analyzer I ship on npm for TypeScript and JavaScript
           codebases.
