@@ -21,6 +21,13 @@ const nextConfig = {
       { source: '/llm-audit', destination: 'https://llm-audit.luislozoya.com', permanent: true },
     ];
   },
+  async rewrites() {
+    return [
+      // The sailboat brokerage site is its own Vercel project (broker_app, basePath /broker).
+      // Serve it at luislozoya.com/broker without changing the URL in the browser.
+      { source: '/broker/:path*', destination: 'https://brokerapp-blush.vercel.app/broker/:path*' },
+    ];
+  },
   async headers() {
     return [
       {
