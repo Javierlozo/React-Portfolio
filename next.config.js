@@ -23,9 +23,12 @@ const nextConfig = {
   },
   async rewrites() {
     return [
-      // The sailboat brokerage site is its own Vercel project (broker_app, basePath /broker).
-      // Serve it at luislozoya.com/broker without changing the URL in the browser.
-      { source: '/broker/:path*', destination: 'https://brokerapp-blush.vercel.app/broker/:path*' },
+      // The sailboat brokerage site is its own Vercel project (broker_app, basePath /sailing).
+      // Serve it at luislozoya.com/sailing without changing the URL in the browser.
+      // The bare path needs its own rule: on Vercel, /sailing/:path* with an empty path
+      // proxies to /sailing/, the broker app redirects that to /sailing, and it loops.
+      { source: '/sailing', destination: 'https://brokerapp-blush.vercel.app/sailing' },
+      { source: '/sailing/:path+', destination: 'https://brokerapp-blush.vercel.app/sailing/:path+' },
     ];
   },
   async headers() {

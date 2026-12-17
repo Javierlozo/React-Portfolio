@@ -87,7 +87,7 @@ export const config = {
   matcher: [
     {
       source:
-        "/((?!api|broker(?:/|$)|_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|woff|woff2|ttf|otf)).*)",
+        "/((?!api|sailing(?:/|$)|_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|woff|woff2|ttf|otf)).*)",
     },
   ],
 };
